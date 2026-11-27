@@ -76,7 +76,7 @@ export default function HeroInicioMultimedia() {
     if (!actual || actual.tipo === 'VIDEO' || medios.length <= 1 || !visible) return;
     const temporizador = window.setTimeout(
       () => setIndice(valor => (valor + 1) % medios.length),
-      2000,
+      10000,
     );
     return () => window.clearTimeout(temporizador);
   }, [actual?.id, actual?.tipo, medios.length, visible]);

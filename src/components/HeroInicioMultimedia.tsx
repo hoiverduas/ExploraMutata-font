@@ -96,14 +96,18 @@ export default function HeroInicioMultimedia() {
   useEffect(() => {
     const video = videoRef.current;
     if (!video || actual?.tipo !== 'VIDEO') return;
+    let cancelado = false;
     if (visible && !avanzar) {
       void video.play().catch(() => {
-        if (videoRef.current === video && !video.ended) setAvanzar(true);
+        if (!cancelado && videoRef.current === video && !video.ended) setAvanzar(true);
       });
     } else {
       video.pause();
     }
-    return () => { video.pause(); };
+    return () => {
+      cancelado = true;
+      video.pause();
+    };
   }, [claveActual, actual?.tipo, visible, avanzar]);
 
   useEffect(() => {

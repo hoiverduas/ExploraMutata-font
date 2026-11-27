@@ -3,7 +3,7 @@ import { useConsultaApi } from '../hooks/useConsultaApi';
 import { multimediaApi } from '../services/multimediaApi';
 import type { MediaAssetResponse } from '../types/multimedia';
 
-const DURACION_IMAGEN_MS = 10000;
+const DURACION_IMAGEN_MS = 8000;
 
 const prioridad = (media: MediaAssetResponse) => {
   if (media.rol === 'PORTADA') return -2000;

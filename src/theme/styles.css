@@ -1798,3 +1798,78 @@ button.rating-star:hover{transform:scale(1.08)}
     justify-self:start;
   }
 }
+
+/* Portada responsive: móviles y Safari iOS */
+@media (max-width: 600px) {
+  .hero-home {
+    min-height: 540px;
+    min-height: clamp(540px, 78svh, 720px);
+    align-items: flex-end;
+  }
+  .hero-home .hero-home-copy {
+    width: calc(100% - 40px);
+    padding-top: 120px;
+    padding-bottom: 36px;
+    min-width: 0;
+  }
+  .hero-home .eyebrow {
+    font-size: 10px;
+    letter-spacing: 1.6px;
+  }
+  .hero-home h1 {
+    font-size: clamp(30px, 8.5vw, 42px);
+    line-height: 1.12;
+    margin: 14px 0 12px;
+    overflow-wrap: normal;
+  }
+  .hero-home p {
+    font-size: 14px;
+    line-height: 1.55;
+    margin: 0 0 14px;
+  }
+  .hero-home-shade {
+    background: linear-gradient(180deg, #102c2710 0%, #102c2733 25%, #102c27bf 55%, #102c27f5 100%);
+    pointer-events: none;
+  }
+  .hero-home-media-item {
+    object-fit: cover;
+    object-position: center center;
+  }
+  .hero-home .hero-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+  .hero-home .hero-actions ion-button {
+    width: 100%;
+    min-height: 46px;
+    height: auto;
+    margin: 0;
+  }
+  .hero-home .hero-note {
+    margin-top: 16px;
+    gap: 10px;
+    font-size: 10px;
+    letter-spacing: .4px;
+  }
+  .hero-home-sound {
+    top: 16px;
+    right: max(14px, env(safe-area-inset-right, 0px));
+    bottom: auto;
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+    padding: 9px 12px;
+    -webkit-backdrop-filter: blur(8px);
+  }
+}
+@media (max-width: 360px) {
+  .hero-home .hero-home-copy {
+    width: calc(100% - 32px);
+    padding-top: 100px;
+    padding-bottom: 28px;
+  }
+  .hero-home h1 {
+    font-size: 30px;
+  }
+}

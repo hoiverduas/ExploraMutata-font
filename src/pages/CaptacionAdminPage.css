@@ -1,0 +1,12 @@
+.captacion-admin-resumen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.25rem 0;}
+.captacion-admin-resumen article{display:grid;gap:.6rem;padding:1.2rem;background:#f4f7f1;border:1px solid #e1e9dc;border-radius:16px;}
+.captacion-admin-resumen span{font-size:.9rem;color:#52675a;}
+.captacion-admin-resumen strong{font-size:2rem;color:#24563e;line-height:1;}
+.captacion-admin-panel{margin:1rem 0;}
+.captacion-admin-campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;}
+.captacion-admin-filtro,.captacion-admin-paginacion{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin:1rem 0;}
+.captacion-admin-filtro label{flex:1;min-width:12rem;}
+.captacion-admin-fila{overflow-wrap:anywhere;}
+.captacion-contacto-si{color:#286341;font-weight:650;}
+.captacion-contacto-no{color:#715b40;font-weight:650;}
+@media(max-width:600px){.captacion-admin-resumen,.captacion-admin-campos{grid-template-columns:1fr;}.captacion-admin-fila{align-items:stretch;}}

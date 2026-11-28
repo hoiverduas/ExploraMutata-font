@@ -1,0 +1,36 @@
+.captacion-operadores { color: #183b30; }
+.captacion-hero { background: #f3f5ee; padding: clamp(2.5rem, 7vw, 6rem) 0; }
+.captacion-hero-inner { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:clamp(1.75rem,5vw,5rem); align-items:center; }
+.captacion-kicker { display:block; font-size:.76rem; font-weight:750; letter-spacing:.12em; color:#527663; }
+.captacion-hero h1 { font-size:clamp(2.35rem,5.4vw,4.6rem); line-height:1.06; letter-spacing:-.055em; margin:1rem 0; font-weight:700; }
+.captacion-hero h1 em { color:#37735b; font-style:normal; }
+.captacion-hero p { font-size:clamp(1rem,1.5vw,1.18rem); line-height:1.65; max-width:36rem; color:#4c6158; }
+.captacion-acciones { display:flex; flex-wrap:wrap; align-items:center; gap:.8rem 1.25rem; margin:1.5rem 0; }
+.captacion-acciones a { color:#265f49; font-weight:650; text-underline-offset:4px; }
+.captacion-hero small { display:flex; gap:.45rem; align-items:center; color:#4c6158; line-height:1.5; }
+.captacion-hero small ion-icon { flex:none; font-size:1.2rem; color:#37735b; }
+.captacion-hero-visual { position:relative; overflow:hidden; border-radius:28px; min-height:320px; aspect-ratio: 1.12; isolation:isolate; background:#244e3e; }
+.captacion-hero-visual img { display:block; width:100%; height:100%; position:absolute; inset:0; object-fit:cover; }
+.captacion-hero-visual::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg,transparent 40%,rgba(14,43,33,.86)); z-index:0; }
+.captacion-hero-visual div { position:absolute; z-index:1; bottom:0; left:0; padding:clamp(1.25rem,3vw,2rem); color:#fff; }
+.captacion-hero-visual span { display:block; font-size:.7rem; letter-spacing:.12em; margin-bottom:.5rem; font-weight:650; }
+.captacion-hero-visual strong { display:block; font-size:clamp(1.4rem,2.5vw,2.1rem); line-height:1.15; max-width:18rem; }
+.captacion-contenido { display:grid; gap:clamp(2.8rem,6vw,5rem); padding-top:clamp(2.8rem,6vw,5rem); padding-bottom:clamp(2.8rem,6vw,5rem); }
+.captacion-beneficios, .captacion-pasos { display:grid; gap:1rem; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.captacion-beneficios article, .captacion-pasos article { padding:1.6rem; background:#f7f8f4; border:1px solid #e3e9df; border-radius:20px; }
+.captacion-beneficios ion-icon { display:block; font-size:1.7rem; color:#37735b; margin-bottom:1.2rem; }
+.captacion-contenido h3 { font-size:1.1rem; margin:.4rem 0; font-weight:700; line-height:1.35; }
+.captacion-contenido article p { margin:.5rem 0 0; color:#53655b; font-size:.94rem; line-height:1.55; }
+.captacion-categorias { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
+.captacion-categorias article { display:flex; align-items:flex-start; gap:1rem; padding:1.25rem; border:1px solid #e3e9df; border-radius:18px; }
+.captacion-categorias ion-icon { flex:none; padding:.7rem; border-radius:12px; background:#eef4eb; color:#37735b; font-size:1.3rem; }
+.captacion-categorias h3 { margin-top:0; }
+.captacion-pasos { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.captacion-pasos article > span { display:block; color:#37735b; font-weight:750; font-size:1.65rem; letter-spacing:-.05em; margin-bottom:.75rem; }
+.captacion-final { display:flex; align-items:center; justify-content:space-between; gap:1.5rem; background:#173d30; color:#fff; padding:clamp(1.75rem,5vw,3.5rem); border-radius:24px; }
+.captacion-final .captacion-kicker { color:#b8d8c6; }
+.captacion-final h2 { color:#fff; font-size:clamp(1.9rem,4vw,3rem); line-height:1.08; letter-spacing:-.04em; margin:.8rem 0; }
+.captacion-final p { color:#e0e9e3; line-height:1.6; margin:0; }
+.captacion-final ion-button { flex:none; max-width:100%; --background:#fff; --color:#173d30; }
+@media(max-width:900px){.captacion-beneficios,.captacion-categorias{grid-template-columns:repeat(2,minmax(0,1fr));}.captacion-hero-inner{grid-template-columns:1fr;}.captacion-hero-visual{aspect-ratio:16/10;min-height:220px;}}
+@media(max-width:560px){.captacion-beneficios,.captacion-categorias,.captacion-pasos{grid-template-columns:1fr;}.captacion-final{align-items:flex-start;flex-direction:column;}.captacion-acciones ion-button{max-width:100%;}.captacion-hero-visual{border-radius:20px;}}

@@ -13,7 +13,7 @@ export default function FooterInstitucional() {
         <Link to="/nosotros#vision">Nuestra visión</Link>
       </nav>
       <nav aria-label="Explora Mutatá para operadores">
-        <Link to="/operador/solicitud">Para operadores</Link>
+        <Link to="/operadores">Publica tu negocio</Link>
         <Link to="/catalogo">Explorar servicios</Link>
         <Link to="/paquetes">Paquetes</Link>
       </nav>

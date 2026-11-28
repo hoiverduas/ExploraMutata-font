@@ -46,6 +46,10 @@ const seoPaginas: Record<string, SeoPagina> = {
     titulo: 'Turismo, restaurantes y alojamientos en Mutatá | Explora Mutatá',
     descripcion: 'Explora negocios turísticos en Mutatá, Antioquia: restaurantes, hospedajes, transporte, aventura y servicios para tu viaje a Urabá.',
   },
+  '/operadores': {
+    titulo: 'Publica tu negocio turístico en Mutatá | Explora Mutatá',
+    descripcion: 'Conoce cómo vincular tu hotel, restaurante, finca, servicio de transporte o experiencia turística a Explora Mutatá y gestionar tus reservas en línea.',
+  },
   '/nosotros': {
     titulo: 'Explora Mutatá | Plataforma de turismo en Urabá',
     descripcion: 'Conoce Explora Mutatá, una plataforma que conecta turistas con experiencias, restaurantes, hospedajes y negocios de Mutatá, Antioquia.',

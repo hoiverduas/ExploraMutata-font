@@ -20,6 +20,9 @@ export default function BrandHeader({ title, mostrarGestion = true }: { title?: 
           {(!usuario || tieneRol('TURISTA')) && <IonButton aria-label={`Mi viaje, ${cantidadItems} servicios`} onClick={() => navigate('/mi-viaje')}>
             <IonIcon icon={mapOutline} slot="start"/><span className="gestion-text">Mi viaje</span>{cantidadItems > 0 && <span className="trip-count">{cantidadItems}</span>}
           </IonButton>}
+          {(!usuario || (!tieneRol('OPERADOR') && !tieneRol('ADMIN','SUPER_ADMIN'))) && <IonButton aria-label="Publica tu negocio" onClick={() => navigate('/operadores')}>
+            <IonIcon icon={businessOutline} slot="start"/><span className="gestion-text">Publica tu negocio</span>
+          </IonButton>}
           {usuario && tieneRol('TURISTA') && <IonButton aria-label="Mis reservas" onClick={() => navigate('/reservas')}>
             <IonIcon icon={calendarOutline} slot="start"/><span className="gestion-text">Reservas</span>
           </IonButton>}

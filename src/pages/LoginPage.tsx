@@ -28,6 +28,7 @@ export default function LoginPage() {
     && continuar !== '/ingresar'
     ? continuar
     : null;
+  const accesoOperador = continuarLocal === '/operador/solicitud';
   const rutaRegistro = continuarLocal ? `/registro?continuar=${encodeURIComponent(continuarLocal)}` : '/registro';
   const rutaActiva = location.pathname === '/ingresar';
 
@@ -67,7 +68,7 @@ export default function LoginPage() {
           {error && <div className="notice-error" role="alert">{error}</div>}
           <IonButton className="btn-explora" type="submit" expand="block" disabled={guardando}>{guardando ? <><IonSpinner name="dots"/> Ingresando…</> : 'Ingresar'}</IonButton>
         </form>
-        <p className="auth-footer">¿Aún no tienes una cuenta? <Link to={rutaRegistro}>Regístrate como turista</Link>.</p>
+        <p className="auth-footer">¿Aún no tienes una cuenta? <Link to={rutaRegistro}>{accesoOperador ? 'Crea tu cuenta para ser operador' : 'Regístrate como turista'}</Link>.</p>
       </section>
     </main>
   </IonContent></IonPage>;

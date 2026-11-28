@@ -24,7 +24,7 @@ export default function NosotrosPage() {
               <p>Nuestro objetivo es facilitar que los visitantes puedan descubrir, reservar y pagar servicios turísticos desde un mismo lugar, mientras los operadores locales cuentan con herramientas para promocionar y administrar sus servicios.</p>
               <div className="about-actions">
                 <IonButton className="btn-explora" routerLink="/aventuras">Explorar Mutatá <IonIcon icon={arrowForwardOutline} slot="end"/></IonButton>
-                <IonButton fill="outline" routerLink="/operador/solicitud"><IonIcon icon={briefcaseOutline} slot="start"/>Quiero ofrecer mis servicios</IonButton>
+                <IonButton fill="outline" routerLink="/operadores"><IonIcon icon={briefcaseOutline} slot="start"/>Quiero ofrecer mis servicios</IonButton>
               </div>
             </div>
             <img src="/images/cultura-local.webp" alt="Cultura y territorio de Mutatá" loading="eager"/>
@@ -74,7 +74,7 @@ export default function NosotrosPage() {
               <span className="eyebrow">PARA OPERADORES</span>
               <h2>Publica → Recibe reservas → Crece</h2>
               <p>Administra tu negocio, tus ofertas, fotografías, disponibilidad, reservas y pagos desde Explora Mutatá.</p>
-              <IonButton fill="clear" routerLink="/operador/solicitud">Quiero participar <IonIcon icon={arrowForwardOutline} slot="end"/></IonButton>
+              <IonButton fill="clear" routerLink="/operadores">Quiero participar <IonIcon icon={arrowForwardOutline} slot="end"/></IonButton>
             </article>
           </section>
         </div>

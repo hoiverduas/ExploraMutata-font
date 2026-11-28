@@ -60,6 +60,7 @@ import MisNegociosPage from './pages/MisNegociosPage';
 import NotFoundPage from './pages/NotFoundPage';
 import NosotrosPage from './pages/NosotrosPage';
 import OperadoresLandingPage from './pages/OperadoresLandingPage';
+import CaptacionAdminPage from './pages/CaptacionAdminPage';
 
 setupIonicReact({ mode: 'md' });
 
@@ -106,6 +107,7 @@ function AppNavigation() {
             <Route path="/aceptar-invitacion" element={<AceptarInvitacionPage />} />
             <Route path="/operador/solicitud" element={<AccesoProtegido ruta="/operador/solicitud"><SolicitudOperadorPage /></AccesoProtegido>} />
             <Route path="/operador/negocios" element={<AccesoProtegido ruta="/operador/negocios" roles={['OPERADOR']}><MisNegociosPage /></AccesoProtegido>} />
+            <Route path="/gestion/captacion" element={<AccesoProtegido ruta="/gestion/captacion" roles={['SUPER_ADMIN']}><CaptacionAdminPage /></AccesoProtegido>} />
             <Route path="/gestion/operadores/solicitudes" element={<AccesoProtegido ruta="/gestion/operadores/solicitudes" roles={['ADMIN','SUPER_ADMIN']}><SolicitudesOperadorAdminPage /></AccesoProtegido>} />
             <Route path="/reservas" element={<AccesoProtegido ruta="/reservas" roles={['TURISTA']}><MisReservasPage /></AccesoProtegido>} />
             <Route path="/reservas/:id" element={<AccesoProtegido ruta="/reservas/:id" roles={['TURISTA']}><ReservaDetallePage /></AccesoProtegido>} />

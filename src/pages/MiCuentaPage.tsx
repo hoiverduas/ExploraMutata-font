@@ -43,6 +43,7 @@ export default function MiCuentaPage() {
         <Link className="profile-action" to="/gestion/comercial"><IonIcon icon={storefrontOutline}/> Modelo comercial <span>→</span></Link>
         <Link className="profile-action" to="/gestion/resenas"><IonIcon icon={storefrontOutline}/> Moderación de reseñas <span>→</span></Link>
         <Link className="profile-action" to="/gestion/operadores/solicitudes"><IonIcon icon={personAddOutline}/> Solicitudes de operadores <span>→</span></Link>
+        {tieneRol('SUPER_ADMIN') && <Link className="profile-action" to="/gestion/captacion"><IonIcon icon={personAddOutline}/> Captación de operadores <span>→</span></Link>}
         {tieneRol('SUPER_ADMIN') && <Link className="profile-action" to="/gestion/administradores/invitar"><IonIcon icon={personAddOutline}/> Invitar administrador <span>→</span></Link>}
       </section>}
       {tieneRol('TURISTA') && <section className="profile-actions"><h2>Mi espacio de viajero</h2><Link className="profile-action" to="/mi-viaje">Armar mi viaje <span>→</span></Link><Link className="profile-action" to="/viajes">Mis viajes <span>→</span></Link><Link className="profile-action" to="/reservas"><IonIcon icon={storefrontOutline}/> Mis reservas <span>→</span></Link><Link className="profile-action" to="/favoritos">Mis favoritos <span>→</span></Link><Link className="profile-action" to="/mis-resenas">Mis reseñas <span>→</span></Link><p>Consulta tus solicitudes, favoritos y opiniones.</p></section>}

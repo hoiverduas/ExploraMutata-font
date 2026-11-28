@@ -59,6 +59,7 @@ export default function InicioPage() {
           <h2>Una plataforma para conectar <em>viajeros y territorio.</em></h2>
           <p>Conectamos a visitantes con alojamientos, gastronomía, transporte, guías, experiencias y emprendimientos locales, facilitando descubrir, reservar y pagar servicios turísticos desde un mismo lugar.</p>
           <Link className="catalog-detail-link" to="/nosotros">Conoce nuestra misión y visión →</Link>
+          <div><IonButton className="btn-explora" routerLink="/operadores">Publica tu negocio <IonIcon icon={arrowForwardOutline} slot="end"/></IonButton></div>
         </div>
         <div className="about-home-values">
           <article><strong>Descubrir</strong><span>Experiencias y negocios locales.</span></article>

@@ -11,6 +11,7 @@ export default function RegistroTuristaPage() {
   const [search] = useSearchParams();
   const continuar = search.get('continuar');
   const continuarLocal = continuar?.startsWith('/') && !continuar.startsWith('//') ? continuar : null;
+  const registroOperador = continuarLocal === '/operador/solicitud';
   const rutaLogin = continuarLocal ? `/ingresar?continuar=${encodeURIComponent(continuarLocal)}` : '/ingresar';
   const [form, setForm] = useState<RegistroTuristaRequest>({ nombres:'', apellidos:'', correo:'', telefono:'', contrasena:'' });
   const [confirmacion, setConfirmacion] = useState('');
@@ -37,8 +38,8 @@ export default function RegistroTuristaPage() {
 
   return <IonPage><BrandHeader mostrarGestion={false}/><IonContent fullscreen>
     <main className="auth-layout page-width">
-      <section className="auth-illustration"><span className="eyebrow">EXPLORA MUTATÁ</span><h1>Viajar empieza <em>por descubrir.</em></h1><p>Crea tu cuenta para formar parte de la comunidad viajera de Mutatá. El registro público siempre crea un perfil TURISTA.</p></section>
-      <section className="auth-card"><span className="eyebrow">CREA TU CUENTA</span><h2>Registro de turista</h2>
+      <section className="auth-illustration"><span className="eyebrow">EXPLORA MUTATÁ</span>{registroOperador ? <><h1>Tu negocio <em>empieza aquí.</em></h1><p>Crea tu cuenta personal y continúa a la solicitud de operador. El rol de operador se habilita después de la aprobación administrativa.</p></> : <><h1>Viajar empieza <em>por descubrir.</em></h1><p>Crea tu cuenta para formar parte de la comunidad viajera de Mutatá. El registro público siempre crea un perfil TURISTA.</p></>}</section>
+      <section className="auth-card"><span className="eyebrow">CREA TU CUENTA</span><h2>{registroOperador ? 'Crea tu cuenta para ser operador' : 'Registro de turista'}</h2>
         <form className="auth-form" onSubmit={registrar}>
           <div className="auth-grid">
             <label>Nombres *<input required maxLength={120} autoComplete="given-name" value={form.nombres} onChange={e=>change('nombres',e.target.value)} /></label>

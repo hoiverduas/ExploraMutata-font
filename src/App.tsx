@@ -59,6 +59,7 @@ import SolicitudesOperadorAdminPage from './pages/SolicitudesOperadorAdminPage';
 import MisNegociosPage from './pages/MisNegociosPage';
 import NotFoundPage from './pages/NotFoundPage';
 import NosotrosPage from './pages/NosotrosPage';
+import OperadoresLandingPage from './pages/OperadoresLandingPage';
 
 setupIonicReact({ mode: 'md' });
 
@@ -99,6 +100,7 @@ function AppNavigation() {
             <Route path="/alojamientos" element={<CatalogoPage tipo="alojamientos" />} />
             <Route path="/sofia" element={<SofiaPage />} />
             <Route path="/nosotros" element={<NosotrosPage />} />
+            <Route path="/operadores" element={<OperadoresLandingPage />} />
             <Route path="/ingresar" element={<LoginPage />} />
             <Route path="/registro" element={<RegistroTuristaPage />} />
             <Route path="/aceptar-invitacion" element={<AceptarInvitacionPage />} />

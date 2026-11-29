@@ -10,3 +10,12 @@
 .captacion-contacto-si{color:#286341;font-weight:650;}
 .captacion-contacto-no{color:#715b40;font-weight:650;}
 @media(max-width:600px){.captacion-admin-resumen,.captacion-admin-campos{grid-template-columns:1fr;}.captacion-admin-fila{align-items:stretch;}}
+
+.captacion-rnt-heading{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;}
+.captacion-rnt-lista{display:grid;gap:.7rem;margin:1rem 0;}
+.captacion-rnt-registro{display:grid;gap:.25rem;border:1px solid #dfe8dd;border-radius:12px;padding:.9rem;overflow-wrap:anywhere;}
+.captacion-rnt-registro h3{font-size:1rem;margin:0;color:#24563e;}
+.captacion-rnt-registro p{margin:0;font-size:.9rem;}
+.captacion-rnt-filtros{display:flex;flex-wrap:wrap;gap:1rem;align-items:end;}
+.captacion-rnt-filtros label{flex:1;min-width:12rem;}
+.captacion-rnt-nota{font-size:.85rem;color:#52675a;}

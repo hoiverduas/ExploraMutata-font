@@ -1,8 +1,9 @@
 import { apiRequest } from './http';
-import type { ContactoProspecto, CrearProspecto, EstadoProspecto, Prospecto } from '../types/captacion';
+import type { ContactoProspecto, CrearProspecto, EstadoProspecto, Prospecto, OperadorRnt } from '../types/captacion';
 const ruta = '/api/v1/admin/captacion/prospectos';
 
 export const captacionApi = {
+  investigarRnt: (pagina = 0, limite = 100) => apiRequest<OperadorRnt[]>('/api/v1/admin/captacion/investigacion/rnt?' + new URLSearchParams({ pagina: String(pagina), limite: String(limite) }).toString()),
   listar: (estado: EstadoProspecto | '', pagina: number, limite = 50) => {
     const query = new URLSearchParams({ pagina: String(pagina), limite: String(limite) });
     if (estado) query.set('estado', estado);

@@ -24,3 +24,13 @@ export interface Prospecto extends CrearProspecto {
   fechaCreacion: string;
   fechaActualizacion: string;
 }
+
+export interface OperadorRnt {
+  codigoRnt: string;
+  nombreNegocio: string;
+  municipio: string;
+  categoriaRnt: string;
+  subcategoriaRnt: string;
+  categoriaSugerida: CategoriaProspecto;
+  estadoRnt: string;
+}

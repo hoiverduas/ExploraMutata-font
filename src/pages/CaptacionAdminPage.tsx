@@ -11,7 +11,7 @@ import './CaptacionAdminPage.css';
 const limite = 50;
 const inicial = { nombreNegocio: '', municipio: 'Mutatá', categoria: 'HOSPEDAJE' as CategoriaProspecto, origen: 'MANUAL' as OrigenProspecto };
 const contactoInicial = { correo: '', telefono: '', evidenciaConsentimiento: '' };
-const etiqueta = (valor: string) => (({ GUIA: 'Guía', VIDA_NOCTURNA: 'Vida nocturna', CAMPANA: 'Campaña' } as Record<string, string>)[valor] ?? valor.charAt(0) + valor.slice(1).toLowerCase());
+const etiqueta = (valor: string) => (({ GUIA: 'Guía', VIDA_NOCTURNA: 'Vida nocturna', CAMPANA: 'Campaña', RNT: 'RNT' } as Record<string, string>)[valor] ?? valor.charAt(0) + valor.slice(1).toLowerCase());
 const autorizado = (p: Prospecto) => Boolean(p.fechaConsentimiento && !p.fechaRevocacion && (p.correo || p.telefono));
 
 export default function CaptacionAdminPage() {
@@ -72,7 +72,7 @@ export default function CaptacionAdminPage() {
         <article><span>Con autorización vigente</span><strong>{datos.filter(autorizado).length}</strong></article>
         <article><span>Vinculados en esta página</span><strong>{datos.filter(p => p.estado === 'VINCULADO').length}</strong></article>
       </div>
-      <InvestigacionRntPanel prospectos={datos}/>
+      <InvestigacionRntPanel prospectos={datos} alImportar={cargar}/>
       {error && <div className="notice-error" role="alert">{error}</div>}
       {mensaje && <div className="notice-success" role="status">{mensaje}</div>}
       {mostrarNuevo && <section className="gestion-form-panel captacion-admin-panel">
@@ -105,7 +105,7 @@ export default function CaptacionAdminPage() {
       </div>
       {cargando ? <div className="loading-state"><IonSpinner/> Cargando prospectos…</div> : <div className="negocios-list">
         {datos.map(p=><article key={p.id} className="negocio-row captacion-admin-fila">
-          <div className="negocio-row-main"><h2>{p.nombreNegocio}</h2><p>{p.municipio} · {etiqueta(p.categoria)} · {etiqueta(p.origen)}</p><small>Registrado: {new Date(p.fechaCreacion).toLocaleDateString('es-CO')}</small>
+          <div className="negocio-row-main"><h2>{p.nombreNegocio}</h2><p>{p.municipio} · {etiqueta(p.categoria)} · {etiqueta(p.origen)}</p>{p.codigoRnt && <small>RNT: {p.codigoRnt} · Fuente oficial</small>}<small>Registrado: {new Date(p.fechaCreacion).toLocaleDateString('es-CO')}</small>
             <p className={autorizado(p) ? 'captacion-contacto-si' : 'captacion-contacto-no'}>{autorizado(p) ? 'Contacto autorizado' : p.fechaRevocacion ? 'Autorización revocada' : 'Sin autorización de contacto'}</p>
             {autorizado(p) && <><p>{[p.correo,p.telefono].filter(Boolean).join(' · ')}</p><small>Autorización: {p.fechaConsentimiento ? new Date(p.fechaConsentimiento).toLocaleDateString('es-CO') : ''}</small></>}
           </div>

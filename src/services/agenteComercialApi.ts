@@ -40,10 +40,12 @@ export interface EstadoCanalInvitacion { habilitado:boolean; restantes:number; l
 export interface ColaInvitacion { id:string; lote:string; prospectoId:string; nombre:string; canal:CanalAgente; estado:string; detalle:string; fecha:string; }
 export interface SeleccionInvitacion { lote:string; prospectos:string[]; canales:CanalAgente[]; confirmar:boolean; }
 export interface HallazgoContacto { prospectoId:string; canal:CanalAgente; valor:string; origen:'OSM'|'SITIO_OFICIAL'; fuente:string; fecha:string; }
+export interface CandidatosContacto { prospectoId:string; candidatos:CandidatoBrave[]; }
 export interface ProgresoContacto { prospectoId:string; estado:string; detalle:string; fecha:string; }
 export interface FuenteContacto { prospectoId:string; url:string; lecturaPermitida:boolean; }
 const ruta = '/api/v1/admin/captacion/agente';
 export const agenteComercialApi = {
+  candidatosContacto: () => apiRequest<CandidatosContacto[]>(ruta+'/contactos/candidatos',{cache:'no-store'}),
   hallazgosContacto: () => apiRequest<HallazgoContacto[]>(ruta+'/contactos/hallazgos'),
   progresoContacto: () => apiRequest<ProgresoContacto[]>(ruta+'/contactos/progreso'),
   fuentesContacto: () => apiRequest<FuenteContacto[]>(ruta+'/contactos/fuentes'),

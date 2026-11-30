@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { IonButton, IonSpinner } from '@ionic/react';
 import { agenteComercialApi as api } from '../services/agenteComercialApi';
-import type { CanalAgente, ElegibilidadInvitacion, EstadoCanalInvitacion, ColaInvitacion, PlantillaAgente, HallazgoContacto, ProgresoContacto, FuenteContacto } from '../services/agenteComercialApi';
+import type { CanalAgente, ElegibilidadInvitacion, EstadoCanalInvitacion, ColaInvitacion, PlantillaAgente, HallazgoContacto, ProgresoContacto, FuenteContacto, CandidatosContacto, ConsumoBrave } from '../services/agenteComercialApi';
 
 const canales:CanalAgente[]=['CORREO','WHATSAPP'];
 const etiqueta:Record<string,string>={LISTO:'Contacto autorizado',SIN_CONTACTO_AUTORIZADO:'Sin contacto autorizado',SIN_PERMISO:'Sin permiso comercial',CONTACTO_INVALIDO:'Contacto inválido',BLOQUEADO:'Baja o respuesta registrada',INVITACION_PREVIA:'Invitación previa o intento incierto',EN_COLA:'En cola',ESTADO_NO_ELEGIBLE:'Estado no elegible',PENDIENTE:'Pendiente',EN_CURSO:'En curso',ACEPTADO:'Aceptado por proveedor',INCIERTO:'Resultado incierto',OMITIDO:'Omitido',CANCELADO:'Cancelado'};
@@ -12,6 +12,9 @@ type Negocio={id:string;nombre:string;estados:Partial<Record<CanalAgente,string>
 export default function InvitacionesComercialesPanel({plantillas}:{plantillas:PlantillaAgente[]}){
   const [hallazgos,setHallazgos]=useState<HallazgoContacto[]>([]);
   const [progreso,setProgreso]=useState<ProgresoContacto[]>([]);
+  const [candidatos,setCandidatos]=useState<CandidatosContacto[]>([]);
+  const [consumo,setConsumo]=useState<ConsumoBrave|null>(null);
+  const [registro,setRegistro]=useState<{id:string;nombre:string;url:string;evidencia:string;lectura:string;confirmado:boolean}|null>(null);
   const [fuentes,setFuentes]=useState<FuenteContacto[]>([]);
   const [enlace,setEnlace]=useState<{nombre:string;url:string}|null>(null);
   const [datos,setDatos]=useState<ElegibilidadInvitacion[]>([]);
@@ -25,7 +28,8 @@ export default function InvitacionesComercialesPanel({plantillas}:{plantillas:Pl
   const [error,setError]=useState('');
   const [aviso,setAviso]=useState('');
   const cargar=useCallback(async()=>{
-    const [d,e,h,co,pr,fu]=await Promise.all([api.elegibilidadInvitacion(),api.canalesInvitacion(),api.historialInvitacion(),api.hallazgosContacto(),api.progresoContacto(),api.fuentesContacto()]);
+    const [d,e,h,co,pr,fu,ca,cu]=await Promise.all([api.elegibilidadInvitacion(),api.canalesInvitacion(),api.historialInvitacion(),api.hallazgosContacto(),api.progresoContacto(),api.fuentesContacto(),api.candidatosContacto(),api.consumoBrave()]);
+    setCandidatos(ca);setConsumo(cu);
     setHallazgos(co);setProgreso(pr);setFuentes(fu);
     setDatos(d);setEstado(e);setHistorial(h);
     const ids=new Set(d.map(x=>x.prospectoId));
@@ -33,11 +37,12 @@ export default function InvitacionesComercialesPanel({plantillas}:{plantillas:Pl
   },[]);
   useEffect(()=>{void cargar().catch(e=>setError(msg(e)));},[cargar]);
   const investigando=progreso.some(x=>x.estado==='PENDIENTE'||x.estado==='EN_CURSO');
+  const hayCandidatos=candidatos.length>0;
   useEffect(()=>{
-    if(!investigando)return;
+    if(!investigando&&!hayCandidatos)return;
     const id=window.setInterval(()=>{void cargar().catch(e=>setError(msg(e)));},15000);
     return ()=>window.clearInterval(id);
-  },[investigando,cargar]);
+  },[investigando,hayCandidatos,cargar]);
   const ejecutar=async(f:()=>Promise<void>)=>{
     setOcupado(true);setError('');setAviso('');
     try{await f();await cargar();}catch(e){setError(msg(e));}finally{setOcupado(false);}
@@ -59,9 +64,15 @@ export default function InvitacionesComercialesPanel({plantillas}:{plantillas:Pl
   const conProgreso=new Map(progreso.map(p=>[p.prospectoId,p]));
   const fuentesPorNegocio=new Map(fuentes.map(f=>[f.prospectoId,f]));
   const fuenteSegura=(url:string)=>{try{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}};
-  const investigar=(ids:string[])=>void ejecutar(async()=>{
-    const r=await api.investigarContactos(ids);setAviso(r.encolados+' negocios encolados para investigar contactos. Los recientes o ya en curso se omiten; actualización cada 15 segundos.');
-  });
+  const candidatosPorNegocio=new Map(candidatos.map(c=>[c.prospectoId,c.candidatos]));
+  const investigar=(ids:string[])=>{
+    const max=ids.filter(id=>!fuentesPorNegocio.get(id)?.lecturaPermitida).length;
+    if(max&&!window.confirm('Se pueden consumir hasta '+max+' consultas de Brave para localizar sitios (se reutilizan los resultados temporales). Las fuentes con permiso se consultan directamente. ¿Continuar?'))return;
+    setSoloListos(false);
+    void ejecutar(async()=>{
+      const r=await api.investigarContactos(ids);setAviso(r.encolados+' negocios encolados. Los recientes o ya en curso se omiten; actualización cada 15 segundos.');
+    });
+  };
   const lotesPendientes=Array.from(new Set(historial.filter(h=>h.estado==='PENDIENTE').map(h=>h.lote)));
   const marcar=(id:string,si:boolean)=>setSeleccion(v=>si?Array.from(new Set([...v,id])):v.filter(x=>x!==id));
   const alternarCanal=(c:CanalAgente,si:boolean)=>setElegidos(v=>si?Array.from(new Set([...v,c])):v.filter(x=>x!==c));
@@ -84,10 +95,12 @@ export default function InvitacionesComercialesPanel({plantillas}:{plantillas:Pl
     <div className="agente-tarjeta">
       <h4>Investigación de contactos para invitaciones</h4>
       <p>{contactosNegocios} negocios con candidatos de contacto · {hallazgos.filter(h=>h.canal==='CORREO').length} buzones comerciales · {hallazgos.filter(h=>h.canal==='WHATSAPP').length} canales WhatsApp · {progreso.filter(p=>p.estado==='PENDIENTE'||p.estado==='EN_CURSO').length} pendientes o en curso.</p>
-      <p>Se consultan OpenStreetMap y sitios oficiales con lectura permitida. Los hallazgos caducan a los 30 días, no autorizan envíos ni garantizan la identidad. Sin consultas adicionales de Brave.</p>
+      <p>Brave Search localiza sitios candidatos cuando no existe una fuente oficial con permiso de lectura. Los resultados de Brave son temporales; se reutilizan mientras estén vigentes. OpenStreetMap ya no bloquea la investigación. Solo se conservan contactos de fuentes independientes permitidas; caducan a los 30 días y no autorizan envíos.</p>
+      {consumo&&<p>Brave: {consumo.consultas} / {consumo.limite} consultas reservadas este mes (UTC) · {Math.max(0,consumo.limite-consumo.consultas)} disponibles · {consumo.disponible?'Configurado':'Sin configuración'}.</p>}
+      <p>{candidatos.length} negocios con sitios candidatos temporales disponibles para revisión.</p>
       <IonButton disabled={ocupado||!negocios.length} onClick={()=>investigar(negocios.map(n=>n.id))}>Investigar contactos de todos</IonButton>
       <IonButton fill="outline" disabled={ocupado||!seleccion.length} onClick={()=>investigar(seleccion)}>Investigar seleccionados ({seleccion.length})</IonButton>
-      <p>Para permitir la lectura de un sitio, registra primero una fuente oficial independiente en Investigación web. El permiso de lectura no equivale a consentimiento comercial.</p>
+      <p>Para extraer contactos, registra una fuente oficial obtenida y verificada independientemente, con evidencia del permiso de lectura. No guardes resultados de Brave como tales. El permiso de lectura no equivale a consentimiento comercial.</p>
       <p>Datos OSM: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors (ODbL)</a>.</p>
     </div>
     <p>{seleccion.length} negocios seleccionados · {visibles.length} visibles. El listado incluye hasta 500 prospectos no descartados ni vinculados.</p>
@@ -98,20 +111,41 @@ export default function InvitacionesComercialesPanel({plantillas}:{plantillas:Pl
       </td>)}<td>
         <strong>{conProgreso.get(n.id)?.estado?.replaceAll('_',' ')??'Sin investigar'}</strong>
         <p>{conProgreso.get(n.id)?.detalle}</p>
+        {(candidatosPorNegocio.get(n.id)??[]).filter(c=>fuenteSegura(c.url)).map(c=><p key={c.url}><a href={c.url} target="_blank" rel="noopener noreferrer">{c.titulo||c.url}</a><br/><small>Brave · candidato temporal</small></p>)}
+        {!fuentesPorNegocio.has(n.id)&&<IonButton size="small" fill="outline" disabled={ocupado} onClick={()=>setRegistro({id:n.id,nombre:n.nombre,url:'',evidencia:'',lectura:'',confirmado:false})}>Registrar sitio independiente</IonButton>}
         {fuentesPorNegocio.has(n.id)&&<><p>Sitio oficial verificado: {fuentesPorNegocio.get(n.id)?.lecturaPermitida?'lectura permitida':'lectura pendiente'}</p>
           {fuentesPorNegocio.get(n.id)?.lecturaPermitida?
             <IonButton size="small" fill="clear" disabled={ocupado} onClick={()=>void ejecutar(async()=>{await api.revocarLecturaContacto(n.id);setAviso('Permiso de lectura retirado.');})}>Retirar permiso de lectura</IonButton>:
             <IonButton size="small" fill="outline" disabled={ocupado} onClick={()=>{
               const evidencia=window.prompt('Registra evidencia de que el sitio permite la lectura automatizada y el almacenamiento de estos contactos comerciales.');
               if(!evidencia?.trim())return;
-              void ejecutar(async()=>{await api.permitirLecturaContacto(n.id,evidencia.trim());setAviso('Lectura permitida. Solicita investigación cuando esté disponible.');});
+              void ejecutar(async()=>{await api.permitirLecturaContacto(n.id,evidencia.trim());setAviso('Lectura permitida. Investigación encolada si no había una en curso.');});
             }}>Confirmar permiso de lectura</IonButton>}
         </>}
       </td><td><IonButton size="small" fill="outline" disabled={ocupado||n.estados.CORREO==='LISTO'||n.estados.WHATSAPP==='LISTO'} onClick={()=>{
         void ejecutar(async()=>{const r=await api.enlaceConsentimiento(n.id);setEnlace({nombre:n.nombre,url:r.url});});
       }}>Obtener enlace de consentimiento</IonButton></td></tr>)}
     </tbody></table></div>
-    {!visibles.length&&<p>No hay negocios con este filtro.</p>}
+    {!visibles.length&&<p>No hay negocios con este filtro. Desmarca «Mostrar solo elegibles» para consultar los prospectos.</p>}
+    {registro&&<form className="agente-tarjeta" onSubmit={e=>{
+      e.preventDefault();
+      if(!registro.confirmado||!fuenteSegura(registro.url)||!registro.evidencia.trim()||!registro.lectura.trim())return;
+      const r=registro;
+      void ejecutar(async()=>{
+        await api.verificarFuente(r.id,'SITIO',r.url.trim(),r.evidencia.trim());
+        await api.permitirLecturaContacto(r.id,r.lectura.trim());
+        setRegistro(null);setAviso('Fuente independiente registrada y lectura encolada.');
+      });
+    }}>
+      <h4>Registrar fuente independiente: {registro.nombre}</h4>
+      <p>Registra una dirección obtenida por un canal independiente, por ejemplo entregada por el operador. No copies los resultados de Brave al registro.</p>
+      <label>URL oficial HTTPS<input type="url" required maxLength={500} value={registro.url} disabled={ocupado} onChange={e=>setRegistro({...registro,url:e.target.value})}/></label>
+      <label>Evidencia de identidad y origen independiente<textarea required maxLength={500} value={registro.evidencia} disabled={ocupado} onChange={e=>setRegistro({...registro,evidencia:e.target.value})}/></label>
+      <label>Evidencia de permiso de lectura y almacenamiento<textarea required maxLength={500} value={registro.lectura} disabled={ocupado} onChange={e=>setRegistro({...registro,lectura:e.target.value})}/></label>
+      <label className="agente-check"><input type="checkbox" checked={registro.confirmado} disabled={ocupado} onChange={e=>setRegistro({...registro,confirmado:e.target.checked})}/>Confirmo la verificación independiente y el permiso de lectura.</label>
+      <IonButton type="submit" disabled={ocupado||!registro.confirmado||!fuenteSegura(registro.url)||!registro.evidencia.trim()||!registro.lectura.trim()}>Guardar e investigar contactos</IonButton>
+      <IonButton fill="clear" disabled={ocupado} onClick={()=>setRegistro(null)}>Cancelar</IonButton>
+    </form>}
     {enlace&&<div className="agente-tarjeta">
       <h4>Formulario de autorización: {enlace.nombre}</h4>
       <p>Compártelo mediante un canal permitido, por ejemplo durante una visita, una solicitud entrante o un código QR. No se envía automáticamente a candidatos.</p>

@@ -4,6 +4,7 @@ import { agenteComercialApi } from '../services/agenteComercialApi';
 import type { ActividadAgente, CanalAgente, ConfiguracionAgente, EjecucionAgente, EnvioAgente, AutorizacionAgente, ResumenAgente, FuenteAgente, PlantillaAgente, VistaPreviaAgente, SolicitudConsentimiento } from '../services/agenteComercialApi';
 import type { Prospecto } from '../types/captacion';
 import './AgenteComercialPanel.css';
+import InvestigacionWebPanel from './InvestigacionWebPanel';
 
 const titulos: Record<ActividadAgente,string> = { RNT:'Investigación RNT', WEB:'Investigación web', CORREO:'Correo comercial', WHATSAPP:'WhatsApp comercial' };
 const comercial = (a:ActividadAgente): a is CanalAgente => a==='CORREO'||a==='WHATSAPP';
@@ -84,8 +85,8 @@ export default function AgenteComercialPanel({ prospectos, alActualizar }: { pro
           void ejecutar(()=>agenteComercialApi.configurar(c),'Configuración guardada.');
         }}>
           <h3>{titulos[c.actividad]}</h3>
-          <p>Proveedor: {c.actividad==='RNT'?'Registro Nacional de Turismo':c.actividad==='WEB'?'OpenStreetMap / Overpass':c.actividad==='CORREO'?'Brevo':'OpenWA'}</p>
-          <p>{c.disponible?'Disponible':'Proveedor comercial pendiente de habilitar en servidor'}</p>
+          <p>Proveedor: {c.actividad==='RNT'?'Registro Nacional de Turismo':c.actividad==='WEB'?'Brave Search / OpenStreetMap':c.actividad==='CORREO'?'Brevo':'OpenWA'}</p>
+          <p>{c.disponible?'Disponible':'Proveedor pendiente de habilitar en servidor'}</p>
           <label className="agente-check"><input type="checkbox" checked={c.activo} disabled={ocupado||(!c.disponible&&!c.activo)}
             onChange={e=>cambiar(c.actividad,{activo:e.target.checked})}/> Activar programación</label>
           <label>Hora de ejecución<input type="time" required value={c.hora} disabled={ocupado}
@@ -101,7 +102,7 @@ export default function AgenteComercialPanel({ prospectos, alActualizar }: { pro
           }}>Ejecutar ahora</IonButton>
         </form>)}
       </div>
-      <p>Una ejecución por actividad y día. Ejecutar ahora usa la configuración guardada y el siguiente ciclo del agente. Máximo un contacto inicial y un seguimiento por canal; los envíos inciertos no se reintentan automáticamente.</p>
+      <p>Una ejecución ordinaria por actividad y día. Las investigaciones fallidas de hoy se pueden reintentar desde el historial. Ejecutar ahora usa la configuración guardada y el siguiente ciclo del agente. Máximo un contacto inicial y un seguimiento por canal; los envíos inciertos no se reintentan automáticamente.</p>
       <section className="agente-autorizacion">
         <h3>Pruebas técnicas</h3>
         <p>Solo envía a destinos propios configurados en AWS; no usa prospectos ni activa campañas. Un intento por canal y día.</p>
@@ -124,13 +125,14 @@ export default function AgenteComercialPanel({ prospectos, alActualizar }: { pro
         {vista&&<div className="agente-tarjeta"><strong>{vista.asunto||'Mensaje WhatsApp'}</strong><p>{vista.texto}</p><IonButton fill="clear" onClick={()=>setVista(null)}>Cerrar vista previa</IonButton></div>}
       </section>
       <section className="agente-autorizacion">
-        <h3>Investigación de fuentes públicas</h3>
+        <h3>Investigación de fuentes públicas — OpenStreetMap</h3>
         <p>Coincidencias sugeridas para revisar, no autorizaciones de contacto. Fuente: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© colaboradores de OpenStreetMap</a>. Los sitios y redes pueden no estar disponibles o no corresponder al negocio.</p>
         <div className="agente-tabla"><table><thead><tr><th>Negocio</th><th>Resultado</th><th>Fuentes y enlaces</th><th>Consulta</th></tr></thead><tbody>
           {fuentes.map(f=><tr key={f.prospectoId}><td>{prospectos.find(p=>p.id===f.prospectoId)?.nombreNegocio??f.prospectoId}</td><td>{f.estado}</td><td>{([['Fuente OSM',f.fuente],['Sitio web',f.sitio],['Instagram',f.instagram],['Facebook',f.facebook]] as [string,string][]).filter(([,v])=>enlaceSeguro(v)).map(([nombre,v])=><p key={nombre}><a href={v} target="_blank" rel="noopener noreferrer">{nombre}</a></p>)}</td><td>{fechaLocal(f.fecha)}</td></tr>)}
         </tbody></table></div>
         {!fuentes.length&&<p>Sin consultas web registradas.</p>}
       </section>
+      <InvestigacionWebPanel prospectos={prospectos} />
       <section className="agente-autorizacion">
         <h3>Solicitar autorización al negocio</h3>
         <p>Genera un enlace individual de un solo uso, válido durante siete días. Compártelo cuando el negocio lo solicite o por un medio permitido; no se envía automáticamente. El operador selecciona los canales que autoriza.</p>
@@ -176,8 +178,9 @@ export default function AgenteComercialPanel({ prospectos, alActualizar }: { pro
         </div>
       </form>
       <div className="agente-cabecera"><h3>Historial de ejecuciones</h3><IonButton fill="outline" disabled={ocupado} onClick={()=>void ejecutar(()=>Promise.resolve(),'Historial actualizado.')}>Actualizar</IonButton></div>
-      <div className="agente-tabla"><table><thead><tr><th>Fecha</th><th>Actividad</th><th>Estado</th><th>Procesados</th><th>Exitosos</th></tr></thead>
-        <tbody>{historial.map(h=><tr key={h.actividad+h.dia}><td>{h.dia}</td><td>{titulos[h.actividad]}</td><td>{h.estado}</td><td>{h.procesados}</td><td>{h.exitosos}</td></tr>)}</tbody></table></div>
+      <div className="agente-tabla"><table><thead><tr><th>Fecha</th><th>Actividad</th><th>Estado</th><th>Procesados</th><th>Exitosos*</th><th>Detalle</th><th>Acciones</th></tr></thead>
+        <tbody>{historial.map(h=><tr key={h.actividad+h.dia}><td>{h.dia}</td><td>{titulos[h.actividad]}</td><td>{h.estado}</td><td>{h.procesados}</td><td>{h.exitosos}</td><td>{h.detalle||'—'}</td><td>{h.estado==='FALLIDA'&&(h.actividad==='RNT'||h.actividad==='WEB')&&<IonButton size="small" fill="outline" disabled={ocupado||!config.some(c=>c.actividad===h.actividad&&c.activo&&c.disponible)||h.dia!==new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())} onClick={()=>{if(window.confirm('¿Reintentar esta investigación fallida de hoy? No se reenvían mensajes comerciales.'))void ejecutar(()=>agenteComercialApi.reintentar(h.actividad as 'RNT'|'WEB'),'Reintento en cola. Actualiza el historial después del siguiente ciclo.');}}>Reintentar</IonButton>}</td></tr>)}</tbody></table></div>
+      <p>*En WEB, exitosos indica negocios con al menos una consulta exitosa, no identidad verificada.</p>
       {!historial.length&&<p>Sin ejecuciones registradas.</p>}
       <h3>Últimos intentos comerciales</h3>
       <p>Aceptado indica recepción por el proveedor, no entrega ni lectura. Las bajas por enlace de correo y respuestas directas de OpenWA se bloquean cuando el webhook está configurado. Revisa otras respuestas y bajas manualmente en el CRM.</p>

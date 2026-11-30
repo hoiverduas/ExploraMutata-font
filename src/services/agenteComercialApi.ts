@@ -15,6 +15,7 @@ export interface EjecucionAgente {
   estado: string;
   procesados: number;
   exitosos: number;
+  detalle?: string;
 }
 export interface EnvioAgente {
   prospectoId: string;
@@ -29,8 +30,20 @@ export interface FuenteAgente { prospectoId:string; estado:string; fuente:string
 export interface PlantillaAgente { canal:CanalAgente; paso:number; asunto:string; texto:string; }
 export interface VistaPreviaAgente { asunto:string; texto:string; }
 export interface SolicitudConsentimiento { id:string; prospectoId:string; nombre:string; correo:string; telefono:string; fecha:string; }
+export type TipoInvestigacion = 'SITIO' | 'INSTAGRAM' | 'FACEBOOK';
+export interface ConsumoBrave { mes:string; consultas:number; limite:number; disponible:boolean; }
+export interface ProgresoBrave { prospectoId:string; tipo:TipoInvestigacion; estado:string; detalle:string; fecha:string; }
+export interface CandidatoBrave { titulo:string; url:string; }
+export interface FuenteVerificada { prospectoId:string; tipo:TipoInvestigacion; url:string; evidencia:string; fecha:string; }
 const ruta = '/api/v1/admin/captacion/agente';
 export const agenteComercialApi = {
+  reintentar: (actividad:'RNT'|'WEB') => apiRequest<EjecucionAgente>(ruta+'/reintentar/'+actividad,{method:'POST'}),
+  consumoBrave: () => apiRequest<ConsumoBrave>(ruta+'/web/consumo'),
+  progresoBrave: () => apiRequest<ProgresoBrave[]>(ruta+'/web/progreso'),
+  candidatosBrave: (id:string,tipo:TipoInvestigacion) => apiRequest<CandidatoBrave[]>(ruta+'/web/candidatos/'+encodeURIComponent(id)+'/'+tipo),
+  buscarBrave: (id:string,tipo:TipoInvestigacion) => apiRequest<CandidatoBrave[]>(ruta+'/web/buscar/'+encodeURIComponent(id)+'/'+tipo,{method:'POST'}),
+  verificadas: () => apiRequest<FuenteVerificada[]>(ruta+'/web/verificadas'),
+  verificarFuente: (id:string,tipo:TipoInvestigacion,url:string,evidencia:string) => apiRequest<void>(ruta+'/web/verificadas/'+encodeURIComponent(id)+'/'+tipo,{method:'PUT',body:JSON.stringify({url,evidencia,verificacionIndependiente:true})}),
   consentimientos: () => apiRequest<SolicitudConsentimiento[]>(ruta+'/consentimientos'),
   enlaceConsentimiento: (id:string) => apiRequest<{url:string}>(ruta+'/consentimientos/'+encodeURIComponent(id)+'/enlace',{method:'POST'}),
   decidirConsentimiento: (id:string,aprobar:boolean,evidencia:string) => apiRequest<void>(ruta+'/consentimientos/'+encodeURIComponent(id)+'/decision',{method:'POST',body:JSON.stringify({aprobar,evidencia})}),

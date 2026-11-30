@@ -73,7 +73,7 @@ export default function CaptacionAdminPage() {
         <article><span>Con autorización vigente</span><strong>{datos.filter(autorizado).length}</strong></article>
         <article><span>Vinculados en esta página</span><strong>{datos.filter(p => p.estado === 'VINCULADO').length}</strong></article>
       </div>
-      <AgenteComercialPanel prospectos={datos}/>
+      <AgenteComercialPanel prospectos={datos} alActualizar={cargar}/>
       <InvestigacionRntPanel prospectos={datos} alImportar={cargar}/>
       {error && <div className="notice-error" role="alert">{error}</div>}
       {mensaje && <div className="notice-success" role="status">{mensaje}</div>}

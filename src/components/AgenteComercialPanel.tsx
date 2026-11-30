@@ -97,11 +97,11 @@ export default function AgenteComercialPanel({ prospectos, alActualizar }: { pro
           <IonButton type="submit" disabled={ocupado || (c.activo&&!c.disponible)}>Guardar {titulos[c.actividad]}</IonButton>
           <IonButton type="button" fill="outline" disabled={ocupado||!c.activo||!c.disponible} onClick={()=>{
             if(!window.confirm(comercial(c.actividad)?'¿Ejecutar la configuración guardada con los destinatarios autorizados? Consume la ejecución de hoy.':'¿Ejecutar la investigación guardada ahora? Consume la ejecución de hoy.'))return;
-            void ejecutar(async()=>{const resultado=await agenteComercialApi.ejecutar(c.actividad); await alActualizar(); if(resultado.estado!=='FINALIZADA') throw new Error('Ejecución: '+resultado.estado+'. Revisa el historial.');},'Ejecución registrada. Consulta el historial; si ya se ejecutó hoy no se repite.');
+            void ejecutar(async()=>{const resultado=await agenteComercialApi.ejecutar(c.actividad); await alActualizar(); if(resultado.estado==='FALLIDA') throw new Error('La ejecución de hoy falló. Revisa el historial.');},'Solicitud registrada. El agente la procesa en su siguiente ciclo; actualiza el historial. Si ya se ejecutó hoy no se repite.');
           }}>Ejecutar ahora</IonButton>
         </form>)}
       </div>
-      <p>Una ejecución por actividad y día. Máximo un contacto inicial y un seguimiento por canal; los envíos inciertos no se reintentan automáticamente.</p>
+      <p>Una ejecución por actividad y día. Ejecutar ahora usa la configuración guardada y el siguiente ciclo del agente. Máximo un contacto inicial y un seguimiento por canal; los envíos inciertos no se reintentan automáticamente.</p>
       <section className="agente-autorizacion">
         <h3>Pruebas técnicas</h3>
         <p>Solo envía a destinos propios configurados en AWS; no usa prospectos ni activa campañas. Un intento por canal y día.</p>

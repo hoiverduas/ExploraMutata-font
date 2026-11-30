@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { IonButton, IonSpinner } from '@ionic/react';
 import { agenteComercialApi } from '../services/agenteComercialApi';
-import type { ActividadAgente, CanalAgente, ConfiguracionAgente, EjecucionAgente, EnvioAgente, AutorizacionAgente, ResumenAgente, FuenteAgente, PlantillaAgente, VistaPreviaAgente } from '../services/agenteComercialApi';
+import type { ActividadAgente, CanalAgente, ConfiguracionAgente, EjecucionAgente, EnvioAgente, AutorizacionAgente, ResumenAgente, FuenteAgente, PlantillaAgente, VistaPreviaAgente, SolicitudConsentimiento } from '../services/agenteComercialApi';
 import type { Prospecto } from '../types/captacion';
 import './AgenteComercialPanel.css';
 
@@ -22,6 +22,10 @@ export default function AgenteComercialPanel({ prospectos, alActualizar }: { pro
   const [plantillas,setPlantillas] = useState<PlantillaAgente[]>([]);
   const [pruebas,setPruebas] = useState<Record<CanalAgente,boolean>>({CORREO:false,WHATSAPP:false});
   const [vista,setVista] = useState<VistaPreviaAgente|null>(null);
+  const [solicitudes,setSolicitudes] = useState<SolicitudConsentimiento[]>([]);
+  const [prospectoEnlace,setProspectoEnlace] = useState('');
+  const [enlaceConsentimiento,setEnlaceConsentimiento] = useState('');
+  const [revisionConsentimiento,setRevisionConsentimiento] = useState<Record<string,string>>({});
   const [id,setId] = useState('');
   const [canal,setCanal] = useState<CanalAgente>('CORREO');
   const [evidencia,setEvidencia] = useState('');
@@ -31,12 +35,12 @@ export default function AgenteComercialPanel({ prospectos, alActualizar }: { pro
   const [mensaje,setMensaje] = useState('');
 
   const cargar = useCallback(async () => {
-    const [c,h,e,a,r,f,p,t] = await Promise.all([
+    const [c,h,e,a,r,f,p,t,sol] = await Promise.all([
       agenteComercialApi.configuraciones(),agenteComercialApi.historial(),
       agenteComercialApi.envios(),agenteComercialApi.autorizaciones(),
-      agenteComercialApi.resumen(),agenteComercialApi.fuentes(),agenteComercialApi.plantillas(),agenteComercialApi.pruebas(),
+      agenteComercialApi.resumen(),agenteComercialApi.fuentes(),agenteComercialApi.plantillas(),agenteComercialApi.pruebas(),agenteComercialApi.consentimientos(),
     ]);
-    setConfig(c); setHistorial(h); setEnvios(e); setAutorizaciones(a); setResumen(r); setFuentes(f); setPlantillas(p); setPruebas(t);
+    setConfig(c); setHistorial(h); setEnvios(e); setAutorizaciones(a); setResumen(r); setFuentes(f); setPlantillas(p); setPruebas(t); setSolicitudes(sol);
   }, []);
 
   const ejecutar = async (accion: () => Promise<unknown>, texto: string) => {
@@ -126,6 +130,28 @@ export default function AgenteComercialPanel({ prospectos, alActualizar }: { pro
           {fuentes.map(f=><tr key={f.prospectoId}><td>{prospectos.find(p=>p.id===f.prospectoId)?.nombreNegocio??f.prospectoId}</td><td>{f.estado}</td><td>{([['Fuente OSM',f.fuente],['Sitio web',f.sitio],['Instagram',f.instagram],['Facebook',f.facebook]] as [string,string][]).filter(([,v])=>enlaceSeguro(v)).map(([nombre,v])=><p key={nombre}><a href={v} target="_blank" rel="noopener noreferrer">{nombre}</a></p>)}</td><td>{fechaLocal(f.fecha)}</td></tr>)}
         </tbody></table></div>
         {!fuentes.length&&<p>Sin consultas web registradas.</p>}
+      </section>
+      <section className="agente-autorizacion">
+        <h3>Solicitar autorización al negocio</h3>
+        <p>Genera un enlace individual de un solo uso, válido durante siete días. Compártelo cuando el negocio lo solicite o por un medio permitido; no se envía automáticamente. El operador selecciona los canales que autoriza.</p>
+        <label>Prospecto<select value={prospectoEnlace} disabled={ocupado} onChange={e=>{setProspectoEnlace(e.target.value);setEnlaceConsentimiento('');}}>
+          <option value="">Selecciona un negocio</option>
+          {prospectos.filter(p=>(!p.fechaConsentimiento||p.fechaRevocacion)&&!['DESCARTADO','VINCULADO'].includes(p.estado)).map(p=><option key={p.id} value={p.id}>{p.nombreNegocio}</option>)}
+        </select></label>
+        <IonButton type="button" disabled={ocupado||!prospectoEnlace} onClick={()=>void ejecutar(async()=>{setEnlaceConsentimiento((await agenteComercialApi.enlaceConsentimiento(prospectoEnlace)).url);},'Enlace generado. Guárdalo antes de cerrar el panel.')}>Generar enlace</IonButton>
+        {enlaceConsentimiento&&<div><label>Enlace de autorización<input readOnly value={enlaceConsentimiento}/></label>
+          <IonButton fill="outline" onClick={()=>void navigator.clipboard.writeText(enlaceConsentimiento).then(()=>setMensaje('Enlace copiado.')).catch(()=>setError('Copia el enlace desde el campo.'))}>Copiar enlace</IonButton></div>}
+        <h4>Solicitudes pendientes de verificar</h4>
+        {!solicitudes.length&&<p>No hay solicitudes pendientes.</p>}
+        {solicitudes.map(sol=><div className="agente-tarjeta" key={sol.id}>
+          <strong>{sol.nombre}</strong><p>{[sol.correo,sol.telefono].filter(Boolean).join(' · ')} · {fechaLocal(sol.fecha)}</p>
+          <label>Cómo verificaste la identidad y el control de cada canal<textarea maxLength={350} disabled={ocupado} value={revisionConsentimiento[sol.id]??''} onChange={e=>setRevisionConsentimiento(v=>({...v,[sol.id]:e.target.value}))}/></label>
+          <div><IonButton disabled={ocupado||!(revisionConsentimiento[sol.id]??'').trim()} onClick={()=>{
+            if(!window.confirm('¿Confirmas que verificaste la identidad del negocio y la titularidad o control de todos los canales solicitados?'))return;
+            void ejecutar(async()=>{await agenteComercialApi.decidirConsentimiento(sol.id,true,revisionConsentimiento[sol.id]);await alActualizar();},'Autorización comercial verificada y registrada.');
+          }}>Aprobar autorización</IonButton>
+          <IonButton fill="outline" color="danger" disabled={ocupado} onClick={()=>{if(window.confirm('¿Rechazar y eliminar los datos temporales?'))void ejecutar(()=>agenteComercialApi.decidirConsentimiento(sol.id,false,''),'Solicitud rechazada.');}}>Rechazar</IonButton></div>
+        </div>)}
       </section>
       <form className="agente-autorizacion" onSubmit={e=>{
         e.preventDefault();

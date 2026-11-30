@@ -28,8 +28,12 @@ export interface ResumenAgente { prospectos:number; vinculados:number; autorizad
 export interface FuenteAgente { prospectoId:string; estado:string; fuente:string; sitio:string; instagram:string; facebook:string; fecha:string; }
 export interface PlantillaAgente { canal:CanalAgente; paso:number; asunto:string; texto:string; }
 export interface VistaPreviaAgente { asunto:string; texto:string; }
+export interface SolicitudConsentimiento { id:string; prospectoId:string; nombre:string; correo:string; telefono:string; fecha:string; }
 const ruta = '/api/v1/admin/captacion/agente';
 export const agenteComercialApi = {
+  consentimientos: () => apiRequest<SolicitudConsentimiento[]>(ruta+'/consentimientos'),
+  enlaceConsentimiento: (id:string) => apiRequest<{url:string}>(ruta+'/consentimientos/'+encodeURIComponent(id)+'/enlace',{method:'POST'}),
+  decidirConsentimiento: (id:string,aprobar:boolean,evidencia:string) => apiRequest<void>(ruta+'/consentimientos/'+encodeURIComponent(id)+'/decision',{method:'POST',body:JSON.stringify({aprobar,evidencia})}),
   resumen: () => apiRequest<ResumenAgente>(ruta + '/resumen'),
   fuentes: () => apiRequest<FuenteAgente[]>(ruta + '/fuentes'),
   plantillas: () => apiRequest<PlantillaAgente[]>(ruta + '/plantillas'),

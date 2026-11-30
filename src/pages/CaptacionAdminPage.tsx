@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import BrandHeader from '../components/BrandHeader';
 import InvestigacionRntPanel from '../components/InvestigacionRntPanel';
+import AgenteComercialPanel from '../components/AgenteComercialPanel';
 import { captacionApi } from '../services/captacionApi';
 import { categoriasProspecto, estadosProspecto, origenesProspecto } from '../types/captacion';
 import type { CategoriaProspecto, EstadoProspecto, OrigenProspecto, Prospecto } from '../types/captacion';
@@ -72,6 +73,7 @@ export default function CaptacionAdminPage() {
         <article><span>Con autorización vigente</span><strong>{datos.filter(autorizado).length}</strong></article>
         <article><span>Vinculados en esta página</span><strong>{datos.filter(p => p.estado === 'VINCULADO').length}</strong></article>
       </div>
+      <AgenteComercialPanel prospectos={datos}/>
       <InvestigacionRntPanel prospectos={datos} alImportar={cargar}/>
       {error && <div className="notice-error" role="alert">{error}</div>}
       {mensaje && <div className="notice-success" role="status">{mensaje}</div>}

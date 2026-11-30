@@ -5,6 +5,7 @@ import type { ActividadAgente, CanalAgente, ConfiguracionAgente, EjecucionAgente
 import type { Prospecto } from '../types/captacion';
 import './AgenteComercialPanel.css';
 import InvestigacionWebPanel from './InvestigacionWebPanel';
+import InvitacionesComercialesPanel from './InvitacionesComercialesPanel';
 
 const titulos: Record<ActividadAgente,string> = { RNT:'Investigación RNT', WEB:'Investigación web', CORREO:'Correo comercial', WHATSAPP:'WhatsApp comercial' };
 const comercial = (a:ActividadAgente): a is CanalAgente => a==='CORREO'||a==='WHATSAPP';
@@ -78,10 +79,11 @@ export default function AgenteComercialPanel({ prospectos, alActualizar }: { pro
       {resumen&&<div className="agente-metricas">
         {([['Prospectos',resumen.prospectos],['Autorizados comercialmente',resumen.autorizados],['Coincidencias públicas',resumen.fuentes],['Aceptados por proveedor',resumen.aceptados],['Inciertos / reservados',resumen.inciertos],['Destinos con baja',resumen.bajas],['Respuestas por revisar',resumen.respuestas],['Vinculados',resumen.vinculados]] as [string,number][]).map(([nombre,total])=><article key={nombre}><span>{nombre}</span><strong>{total}</strong></article>)}
       </div>}
+      <InvitacionesComercialesPanel plantillas={plantillas} />
       <div className="agente-tarjetas">
         {config.map(c=><form key={c.actividad} className="agente-tarjeta" onSubmit={e=>{
           e.preventDefault();
-          if(c.activo && comercial(c.actividad) && !window.confirm('¿Activar el contacto comercial programado solo para prospectos con autorización vigente por este canal?')) return;
+          if(c.activo && comercial(c.actividad) && !window.confirm('¿Activar únicamente el seguimiento programado para prospectos con autorización vigente? Requiere que la gestión de respuestas y bajas esté verificada en servidor.')) return;
           void ejecutar(()=>agenteComercialApi.configurar(c),'Configuración guardada.');
         }}>
           <h3>{titulos[c.actividad]}</h3>
@@ -97,12 +99,12 @@ export default function AgenteComercialPanel({ prospectos, alActualizar }: { pro
             onChange={e=>cambiar(c.actividad,{seguimientoDias:e.target.valueAsNumber})}/></label>}
           <IonButton type="submit" disabled={ocupado || (c.activo&&!c.disponible)}>Guardar {titulos[c.actividad]}</IonButton>
           <IonButton type="button" fill="outline" disabled={ocupado||!c.activo||!c.disponible} onClick={()=>{
-            if(!window.confirm(comercial(c.actividad)?'¿Ejecutar la configuración guardada con los destinatarios autorizados? Consume la ejecución de hoy.':'¿Ejecutar la investigación guardada ahora? Consume la ejecución de hoy.'))return;
+            if(!window.confirm(comercial(c.actividad)?'¿Ejecutar el seguimiento de invitaciones anteriores con autorización vigente? Consume la ejecución de hoy.':'¿Ejecutar la investigación guardada ahora? Consume la ejecución de hoy.'))return;
             void ejecutar(async()=>{const resultado=await agenteComercialApi.ejecutar(c.actividad); await alActualizar(); if(resultado.estado==='FALLIDA') throw new Error('La ejecución de hoy falló. Revisa el historial.');},'Solicitud registrada. El agente la procesa en su siguiente ciclo; actualiza el historial. Si ya se ejecutó hoy no se repite.');
-          }}>Ejecutar ahora</IonButton>
+          }}>{comercial(c.actividad)?'Ejecutar seguimiento':'Ejecutar ahora'}</IonButton>
         </form>)}
       </div>
-      <p>Una ejecución ordinaria por actividad y día. Las investigaciones fallidas de hoy se pueden reintentar desde el historial. Ejecutar ahora usa la configuración guardada y el siguiente ciclo del agente. Máximo un contacto inicial y un seguimiento por canal; los envíos inciertos no se reintentan automáticamente.</p>
+      <p>Una ejecución ordinaria por actividad y día. Las investigaciones fallidas de hoy se pueden reintentar desde el historial. Ejecutar ahora usa la configuración guardada y el siguiente ciclo del agente. Las invitaciones iniciales solo se encolan desde el nuevo panel de selección. Los horarios comerciales son únicamente para seguimiento verificado. Máximo una invitación y un seguimiento por canal; los envíos inciertos no se reintentan automáticamente.</p>
       <section className="agente-autorizacion">
         <h3>Pruebas técnicas</h3>
         <p>Solo envía a destinos propios configurados en AWS; no usa prospectos ni activa campañas. Un intento por canal y día.</p>

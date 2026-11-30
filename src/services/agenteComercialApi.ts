@@ -35,8 +35,17 @@ export interface ConsumoBrave { mes:string; consultas:number; limite:number; dis
 export interface ProgresoBrave { prospectoId:string; tipo:TipoInvestigacion; estado:string; detalle:string; fecha:string; }
 export interface CandidatoBrave { titulo:string; url:string; }
 export interface FuenteVerificada { prospectoId:string; tipo:TipoInvestigacion; url:string; evidencia:string; fecha:string; }
+export interface ElegibilidadInvitacion { prospectoId:string; nombre:string; canal:CanalAgente; estado:string; }
+export interface EstadoCanalInvitacion { habilitado:boolean; restantes:number; limite:number; }
+export interface ColaInvitacion { id:string; lote:string; prospectoId:string; nombre:string; canal:CanalAgente; estado:string; detalle:string; fecha:string; }
+export interface SeleccionInvitacion { lote:string; prospectos:string[]; canales:CanalAgente[]; confirmar:boolean; }
 const ruta = '/api/v1/admin/captacion/agente';
 export const agenteComercialApi = {
+  elegibilidadInvitacion: () => apiRequest<ElegibilidadInvitacion[]>(ruta+'/invitaciones/elegibilidad'),
+  canalesInvitacion: () => apiRequest<Record<CanalAgente,EstadoCanalInvitacion>>(ruta+'/invitaciones/canales'),
+  historialInvitacion: () => apiRequest<ColaInvitacion[]>(ruta+'/invitaciones/historial'),
+  encolarInvitacion: (x:SeleccionInvitacion) => apiRequest<{lote:string;solicitudes:number}>(ruta+'/invitaciones',{method:'POST',body:JSON.stringify(x)}),
+  cancelarInvitacion: (lote:string) => apiRequest<void>(ruta+'/invitaciones/'+encodeURIComponent(lote)+'/cancelar',{method:'POST'}),
   reintentar: (actividad:'RNT'|'WEB') => apiRequest<EjecucionAgente>(ruta+'/reintentar/'+actividad,{method:'POST'}),
   consumoBrave: () => apiRequest<ConsumoBrave>(ruta+'/web/consumo'),
   progresoBrave: () => apiRequest<ProgresoBrave[]>(ruta+'/web/progreso'),

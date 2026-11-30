@@ -1,20 +1,27 @@
 import { useCallback, useEffect, useState } from 'react';
 import { IonButton, IonSpinner } from '@ionic/react';
 import { agenteComercialApi } from '../services/agenteComercialApi';
-import type { ActividadAgente, CanalAgente, ConfiguracionAgente, EjecucionAgente, EnvioAgente, AutorizacionAgente } from '../services/agenteComercialApi';
+import type { ActividadAgente, CanalAgente, ConfiguracionAgente, EjecucionAgente, EnvioAgente, AutorizacionAgente, ResumenAgente, FuenteAgente, PlantillaAgente, VistaPreviaAgente } from '../services/agenteComercialApi';
 import type { Prospecto } from '../types/captacion';
 import './AgenteComercialPanel.css';
 
-const titulos: Record<ActividadAgente,string> = { RNT:'Investigación RNT', CORREO:'Correo comercial', WHATSAPP:'WhatsApp comercial' };
+const titulos: Record<ActividadAgente,string> = { RNT:'Investigación RNT', WEB:'Investigación web', CORREO:'Correo comercial', WHATSAPP:'WhatsApp comercial' };
+const comercial = (a:ActividadAgente): a is CanalAgente => a==='CORREO'||a==='WHATSAPP';
+const enlaceSeguro = (v:string) => { try { const u=new URL(v); return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password; } catch { return false; } };
 const fechaLocal = (fecha: string) => new Date(fecha).toLocaleString('es-CO', { timeZone:'America/Bogota' });
 const mensajeError = (e: unknown) => e instanceof Error ? e.message : 'No se pudo completar la solicitud.';
 
-export default function AgenteComercialPanel({ prospectos }: { prospectos: Prospecto[] }) {
+export default function AgenteComercialPanel({ prospectos, alActualizar }: { prospectos: Prospecto[]; alActualizar:()=>Promise<void> }) {
   const [abierto,setAbierto] = useState(false);
   const [config,setConfig] = useState<ConfiguracionAgente[]>([]);
   const [historial,setHistorial] = useState<EjecucionAgente[]>([]);
   const [envios,setEnvios] = useState<EnvioAgente[]>([]);
   const [autorizaciones,setAutorizaciones] = useState<AutorizacionAgente[]>([]);
+  const [resumen,setResumen] = useState<ResumenAgente|null>(null);
+  const [fuentes,setFuentes] = useState<FuenteAgente[]>([]);
+  const [plantillas,setPlantillas] = useState<PlantillaAgente[]>([]);
+  const [pruebas,setPruebas] = useState<Record<CanalAgente,boolean>>({CORREO:false,WHATSAPP:false});
+  const [vista,setVista] = useState<VistaPreviaAgente|null>(null);
   const [id,setId] = useState('');
   const [canal,setCanal] = useState<CanalAgente>('CORREO');
   const [evidencia,setEvidencia] = useState('');
@@ -24,11 +31,12 @@ export default function AgenteComercialPanel({ prospectos }: { prospectos: Prosp
   const [mensaje,setMensaje] = useState('');
 
   const cargar = useCallback(async () => {
-    const [c,h,e,a] = await Promise.all([
+    const [c,h,e,a,r,f,p,t] = await Promise.all([
       agenteComercialApi.configuraciones(),agenteComercialApi.historial(),
       agenteComercialApi.envios(),agenteComercialApi.autorizaciones(),
+      agenteComercialApi.resumen(),agenteComercialApi.fuentes(),agenteComercialApi.plantillas(),agenteComercialApi.pruebas(),
     ]);
-    setConfig(c); setHistorial(h); setEnvios(e); setAutorizaciones(a);
+    setConfig(c); setHistorial(h); setEnvios(e); setAutorizaciones(a); setResumen(r); setFuentes(f); setPlantillas(p); setPruebas(t);
   }, []);
 
   const ejecutar = async (accion: () => Promise<unknown>, texto: string) => {
@@ -62,14 +70,17 @@ export default function AgenteComercialPanel({ prospectos }: { prospectos: Prosp
       {error && <div className="notice-error" role="alert">{error}</div>}
       {mensaje && <div className="notice-success" role="status">{mensaje}</div>}
       {ocupado && <div role="status"><IonSpinner/> Procesando…</div>}
+      {resumen&&<div className="agente-metricas">
+        {([['Prospectos',resumen.prospectos],['Autorizados comercialmente',resumen.autorizados],['Coincidencias públicas',resumen.fuentes],['Aceptados por proveedor',resumen.aceptados],['Inciertos / reservados',resumen.inciertos],['Destinos con baja',resumen.bajas],['Respuestas por revisar',resumen.respuestas],['Vinculados',resumen.vinculados]] as [string,number][]).map(([nombre,total])=><article key={nombre}><span>{nombre}</span><strong>{total}</strong></article>)}
+      </div>}
       <div className="agente-tarjetas">
         {config.map(c=><form key={c.actividad} className="agente-tarjeta" onSubmit={e=>{
           e.preventDefault();
-          if(c.activo && c.actividad!=='RNT' && !window.confirm('¿Activar el contacto comercial programado solo para prospectos con autorización vigente por este canal?')) return;
+          if(c.activo && comercial(c.actividad) && !window.confirm('¿Activar el contacto comercial programado solo para prospectos con autorización vigente por este canal?')) return;
           void ejecutar(()=>agenteComercialApi.configurar(c),'Configuración guardada.');
         }}>
           <h3>{titulos[c.actividad]}</h3>
-          <p>Proveedor: {c.actividad==='RNT'?'Registro Nacional de Turismo':c.actividad==='CORREO'?'Brevo':'OpenWA'}</p>
+          <p>Proveedor: {c.actividad==='RNT'?'Registro Nacional de Turismo':c.actividad==='WEB'?'OpenStreetMap / Overpass':c.actividad==='CORREO'?'Brevo':'OpenWA'}</p>
           <p>{c.disponible?'Disponible':'Proveedor comercial pendiente de habilitar en servidor'}</p>
           <label className="agente-check"><input type="checkbox" checked={c.activo} disabled={ocupado||(!c.disponible&&!c.activo)}
             onChange={e=>cambiar(c.actividad,{activo:e.target.checked})}/> Activar programación</label>
@@ -77,12 +88,45 @@ export default function AgenteComercialPanel({ prospectos }: { prospectos: Prosp
             onChange={e=>cambiar(c.actividad,{hora:e.target.value})}/></label>
           <label>Límite diario<input type="number" required min={1} max={30} value={c.limite} disabled={ocupado}
             onChange={e=>cambiar(c.actividad,{limite:e.target.valueAsNumber})}/></label>
-          {c.actividad!=='RNT'&&<label>Seguimiento (días)<input type="number" required min={7} max={90} value={c.seguimientoDias} disabled={ocupado}
+          {comercial(c.actividad)&&<label>Seguimiento (días)<input type="number" required min={7} max={90} value={c.seguimientoDias} disabled={ocupado}
             onChange={e=>cambiar(c.actividad,{seguimientoDias:e.target.valueAsNumber})}/></label>}
           <IonButton type="submit" disabled={ocupado || (c.activo&&!c.disponible)}>Guardar {titulos[c.actividad]}</IonButton>
+          <IonButton type="button" fill="outline" disabled={ocupado||!c.activo||!c.disponible} onClick={()=>{
+            if(!window.confirm(comercial(c.actividad)?'¿Ejecutar la configuración guardada con los destinatarios autorizados? Consume la ejecución de hoy.':'¿Ejecutar la investigación guardada ahora? Consume la ejecución de hoy.'))return;
+            void ejecutar(async()=>{const resultado=await agenteComercialApi.ejecutar(c.actividad); await alActualizar(); if(resultado.estado!=='FINALIZADA') throw new Error('Ejecución: '+resultado.estado+'. Revisa el historial.');},'Ejecución registrada. Consulta el historial; si ya se ejecutó hoy no se repite.');
+          }}>Ejecutar ahora</IonButton>
         </form>)}
       </div>
       <p>Una ejecución por actividad y día. Máximo un contacto inicial y un seguimiento por canal; los envíos inciertos no se reintentan automáticamente.</p>
+      <section className="agente-autorizacion">
+        <h3>Pruebas técnicas</h3>
+        <p>Solo envía a destinos propios configurados en AWS; no usa prospectos ni activa campañas. Un intento por canal y día.</p>
+        {(['CORREO','WHATSAPP'] as CanalAgente[]).map(c=><IonButton key={c} fill="outline" disabled={ocupado||!pruebas[c]} onClick={()=>{
+          if(!window.confirm('¿Enviar una prueba técnica al destino propio configurado en AWS?'))return;
+          void ejecutar(async()=>{const r=await agenteComercialApi.probar(c);if(r.estado!=='ACEPTADO')throw new Error('Resultado incierto. No repetir automáticamente.');},'Prueba aceptada por el proveedor. Confirma la recepción.');
+        }}>Probar {titulos[c]}</IonButton>)}
+        {(!pruebas.CORREO||!pruebas.WHATSAPP)&&<p>Los botones deshabilitados requieren configurar el destino de prueba correspondiente en AWS.</p>}
+      </section>
+      <section className="agente-autorizacion">
+        <h3>Plantillas comerciales</h3>
+        <p>El agente agrega el saludo, el enlace de operadores y la opción de baja. Guarda antes de visualizar.</p>
+        <div className="agente-tarjetas">{plantillas.map(p=><form className="agente-tarjeta" key={p.canal+p.paso} onSubmit={e=>{e.preventDefault();void ejecutar(()=>agenteComercialApi.guardarPlantilla(p),'Plantilla guardada.');}}>
+          <h4>{titulos[p.canal]} · {p.paso===1?'Invitación':'Seguimiento'}</h4>
+          {p.canal==='CORREO'&&<label>Asunto<input required maxLength={160} value={p.asunto} disabled={ocupado} onChange={e=>setPlantillas(v=>v.map(x=>x.canal===p.canal&&x.paso===p.paso?{...x,asunto:e.target.value}:x))}/></label>}
+          <label>Mensaje<textarea required maxLength={1200} value={p.texto} disabled={ocupado} onChange={e=>setPlantillas(v=>v.map(x=>x.canal===p.canal&&x.paso===p.paso?{...x,texto:e.target.value}:x))}/></label>
+          <IonButton type="submit" disabled={ocupado}>Guardar plantilla</IonButton>
+          <IonButton type="button" fill="outline" disabled={ocupado} onClick={()=>void ejecutar(async()=>{setVista(await agenteComercialApi.vistaPrevia(p));},'Vista previa de la plantilla guardada.')}>Vista previa</IonButton>
+        </form>)}</div>
+        {vista&&<div className="agente-tarjeta"><strong>{vista.asunto||'Mensaje WhatsApp'}</strong><p>{vista.texto}</p><IonButton fill="clear" onClick={()=>setVista(null)}>Cerrar vista previa</IonButton></div>}
+      </section>
+      <section className="agente-autorizacion">
+        <h3>Investigación de fuentes públicas</h3>
+        <p>Coincidencias sugeridas para revisar, no autorizaciones de contacto. Fuente: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© colaboradores de OpenStreetMap</a>. Los sitios y redes pueden no estar disponibles o no corresponder al negocio.</p>
+        <div className="agente-tabla"><table><thead><tr><th>Negocio</th><th>Resultado</th><th>Fuentes y enlaces</th><th>Consulta</th></tr></thead><tbody>
+          {fuentes.map(f=><tr key={f.prospectoId}><td>{prospectos.find(p=>p.id===f.prospectoId)?.nombreNegocio??f.prospectoId}</td><td>{f.estado}</td><td>{([['Fuente OSM',f.fuente],['Sitio web',f.sitio],['Instagram',f.instagram],['Facebook',f.facebook]] as [string,string][]).filter(([,v])=>enlaceSeguro(v)).map(([nombre,v])=><p key={nombre}><a href={v} target="_blank" rel="noopener noreferrer">{nombre}</a></p>)}</td><td>{fechaLocal(f.fecha)}</td></tr>)}
+        </tbody></table></div>
+        {!fuentes.length&&<p>Sin consultas web registradas.</p>}
+      </section>
       <form className="agente-autorizacion" onSubmit={e=>{
         e.preventDefault();
         if(!vigente||!confirmado||!evidencia.trim())return;
@@ -110,7 +154,7 @@ export default function AgenteComercialPanel({ prospectos }: { prospectos: Prosp
         <tbody>{historial.map(h=><tr key={h.actividad+h.dia}><td>{h.dia}</td><td>{titulos[h.actividad]}</td><td>{h.estado}</td><td>{h.procesados}</td><td>{h.exitosos}</td></tr>)}</tbody></table></div>
       {!historial.length&&<p>Sin ejecuciones registradas.</p>}
       <h3>Últimos intentos comerciales</h3>
-      <p>Aceptado indica recepción por el proveedor, no entrega ni lectura. Registra manualmente respuestas y bajas en el CRM.</p>
+      <p>Aceptado indica recepción por el proveedor, no entrega ni lectura. Las bajas por enlace de correo y respuestas directas de OpenWA se bloquean cuando el webhook está configurado. Revisa otras respuestas y bajas manualmente en el CRM.</p>
       <div className="agente-tabla"><table><thead><tr><th>Prospecto</th><th>Canal</th><th>Etapa</th><th>Estado</th><th>Fecha</th></tr></thead>
         <tbody>{envios.map(e=><tr key={e.prospectoId+e.canal+e.paso}><td>{prospectos.find(p=>p.id===e.prospectoId)?.nombreNegocio??e.prospectoId}</td><td>{titulos[e.canal]}</td><td>{e.paso===1?'Invitación':'Seguimiento'}</td><td>{e.estado}</td><td>{fechaLocal(e.fecha)}</td></tr>)}</tbody></table></div>
       {!envios.length&&<p>Sin intentos de envío.</p>}

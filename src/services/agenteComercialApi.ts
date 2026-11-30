@@ -1,6 +1,6 @@
 import { apiRequest } from './http';
-export type ActividadAgente = 'RNT' | 'CORREO' | 'WHATSAPP';
-export type CanalAgente = Exclude<ActividadAgente, 'RNT'>;
+export type ActividadAgente = 'RNT' | 'WEB' | 'CORREO' | 'WHATSAPP';
+export type CanalAgente = Exclude<ActividadAgente, 'RNT' | 'WEB'>;
 export interface ConfiguracionAgente {
   actividad: ActividadAgente;
   activo: boolean;
@@ -24,8 +24,20 @@ export interface EnvioAgente {
   fecha: string;
 }
 export interface AutorizacionAgente { prospectoId: string; canal: CanalAgente; }
+export interface ResumenAgente { prospectos:number; vinculados:number; autorizados:number; aceptados:number; inciertos:number; fuentes:number; bajas:number; respuestas:number; }
+export interface FuenteAgente { prospectoId:string; estado:string; fuente:string; sitio:string; instagram:string; facebook:string; fecha:string; }
+export interface PlantillaAgente { canal:CanalAgente; paso:number; asunto:string; texto:string; }
+export interface VistaPreviaAgente { asunto:string; texto:string; }
 const ruta = '/api/v1/admin/captacion/agente';
 export const agenteComercialApi = {
+  resumen: () => apiRequest<ResumenAgente>(ruta + '/resumen'),
+  fuentes: () => apiRequest<FuenteAgente[]>(ruta + '/fuentes'),
+  plantillas: () => apiRequest<PlantillaAgente[]>(ruta + '/plantillas'),
+  guardarPlantilla: (p:PlantillaAgente) => apiRequest<void>(ruta+'/plantillas/'+p.canal+'/'+p.paso,{method:'PUT',body:JSON.stringify({asunto:p.asunto,texto:p.texto})}),
+  vistaPrevia: (p:PlantillaAgente) => apiRequest<VistaPreviaAgente>(ruta+'/plantillas/'+p.canal+'/'+p.paso+'/vista-previa'),
+  ejecutar: (actividad:ActividadAgente) => apiRequest<EjecucionAgente>(ruta+'/ejecutar/'+actividad,{method:'POST'}),
+  pruebas: () => apiRequest<Record<CanalAgente,boolean>>(ruta+'/pruebas'),
+  probar: (canal:CanalAgente) => apiRequest<{estado:string}>(ruta+'/pruebas/'+canal,{method:'POST'}),
   configuraciones: () => apiRequest<ConfiguracionAgente[]>(ruta + '/configuracion'),
   configurar: (c: ConfiguracionAgente) => apiRequest<ConfiguracionAgente>(ruta + '/configuracion/' + c.actividad, {
     method: 'PUT', body: JSON.stringify({ activo: c.activo, hora: c.hora, limite: c.limite, seguimientoDias: c.seguimientoDias }),

@@ -9,3 +9,5 @@
 .agente-tabla{overflow-x:auto}
 .agente-tabla table{width:100%;border-collapse:collapse;text-align:left;font-size:.85rem}
 .agente-tabla th,.agente-tabla td{padding:.6rem;border-bottom:1px solid #d6e1d8;overflow-wrap:anywhere}
+
+.agente-metricas{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:16px 0}.agente-metricas article{padding:14px;border:1px solid #d7e3db;border-radius:12px;display:grid;gap:6px}.agente-metricas span{font-size:.88rem}.agente-metricas strong{font-size:1.55rem;color:var(--ion-color-primary,#17634f)}.agente-tarjeta textarea{width:100%;min-height:110px}.agente-tarjeta p{overflow-wrap:anywhere}

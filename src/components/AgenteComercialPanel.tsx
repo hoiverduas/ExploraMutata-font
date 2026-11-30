@@ -69,6 +69,7 @@ export default function AgenteComercialPanel({ prospectos }: { prospectos: Prosp
           void ejecutar(()=>agenteComercialApi.configurar(c),'Configuración guardada.');
         }}>
           <h3>{titulos[c.actividad]}</h3>
+          <p>Proveedor: {c.actividad==='RNT'?'Registro Nacional de Turismo':c.actividad==='CORREO'?'Brevo':'OpenWA'}</p>
           <p>{c.disponible?'Disponible':'Proveedor comercial pendiente de habilitar en servidor'}</p>
           <label className="agente-check"><input type="checkbox" checked={c.activo} disabled={ocupado||(!c.disponible&&!c.activo)}
             onChange={e=>cambiar(c.actividad,{activo:e.target.checked})}/> Activar programación</label>

@@ -39,8 +39,17 @@ export interface ElegibilidadInvitacion { prospectoId:string; nombre:string; can
 export interface EstadoCanalInvitacion { habilitado:boolean; restantes:number; limite:number; }
 export interface ColaInvitacion { id:string; lote:string; prospectoId:string; nombre:string; canal:CanalAgente; estado:string; detalle:string; fecha:string; }
 export interface SeleccionInvitacion { lote:string; prospectos:string[]; canales:CanalAgente[]; confirmar:boolean; }
+export interface HallazgoContacto { prospectoId:string; canal:CanalAgente; valor:string; origen:'OSM'|'SITIO_OFICIAL'; fuente:string; fecha:string; }
+export interface ProgresoContacto { prospectoId:string; estado:string; detalle:string; fecha:string; }
+export interface FuenteContacto { prospectoId:string; url:string; lecturaPermitida:boolean; }
 const ruta = '/api/v1/admin/captacion/agente';
 export const agenteComercialApi = {
+  hallazgosContacto: () => apiRequest<HallazgoContacto[]>(ruta+'/contactos/hallazgos'),
+  progresoContacto: () => apiRequest<ProgresoContacto[]>(ruta+'/contactos/progreso'),
+  fuentesContacto: () => apiRequest<FuenteContacto[]>(ruta+'/contactos/fuentes'),
+  investigarContactos: (prospectos:string[]) => apiRequest<{encolados:number}>(ruta+'/contactos/investigar',{method:'POST',body:JSON.stringify({prospectos})}),
+  permitirLecturaContacto: (id:string,evidencia:string) => apiRequest<void>(ruta+'/contactos/fuentes/'+encodeURIComponent(id)+'/lectura',{method:'PUT',body:JSON.stringify({evidencia,confirmar:true})}),
+  revocarLecturaContacto: (id:string) => apiRequest<void>(ruta+'/contactos/fuentes/'+encodeURIComponent(id)+'/lectura',{method:'DELETE'}),
   elegibilidadInvitacion: () => apiRequest<ElegibilidadInvitacion[]>(ruta+'/invitaciones/elegibilidad'),
   canalesInvitacion: () => apiRequest<Record<CanalAgente,EstadoCanalInvitacion>>(ruta+'/invitaciones/canales'),
   historialInvitacion: () => apiRequest<ColaInvitacion[]>(ruta+'/invitaciones/historial'),

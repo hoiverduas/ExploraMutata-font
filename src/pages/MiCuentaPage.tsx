@@ -43,6 +43,7 @@ export default function MiCuentaPage() {
         <Link className="profile-action" to="/gestion/comercial"><IonIcon icon={storefrontOutline}/> Modelo comercial <span>→</span></Link>
         <Link className="profile-action" to="/gestion/resenas"><IonIcon icon={storefrontOutline}/> Moderación de reseñas <span>→</span></Link>
         <Link className="profile-action" to="/gestion/operadores/solicitudes"><IonIcon icon={personAddOutline}/> Solicitudes de operadores <span>→</span></Link>
+        {tieneRol('SUPER_ADMIN') && <Link className="profile-action" to="/gestion/privacidad">Políticas legales y privacidad <span>→</span></Link>}
         {tieneRol('SUPER_ADMIN') && <Link className="profile-action" to="/gestion/captacion"><IonIcon icon={personAddOutline}/> Captación de operadores <span>→</span></Link>}
         {tieneRol('SUPER_ADMIN') && <Link className="profile-action" to="/gestion/administradores/invitar"><IonIcon icon={personAddOutline}/> Invitar administrador <span>→</span></Link>}
       </section>}

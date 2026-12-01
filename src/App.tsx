@@ -51,6 +51,7 @@ import SofiaPage from './pages/SofiaPage';
 import LoginPage from './pages/LoginPage';
 import RegistroTuristaPage from './pages/RegistroTuristaPage';
 import DocumentosLegalesPage from './pages/DocumentosLegalesPage';
+import PoliticasAdminPage from './pages/PoliticasAdminPage';
 import MiCuentaPage from './pages/MiCuentaPage';
 import InvitarAdministradorPage from './pages/InvitarAdministradorPage';
 import AceptarInvitacionPage from './pages/AceptarInvitacionPage';
@@ -109,6 +110,7 @@ function AppNavigation() {
             <Route path="/aceptar-invitacion" element={<AceptarInvitacionPage />} />
             <Route path="/operador/solicitud" element={<AccesoProtegido ruta="/operador/solicitud"><SolicitudOperadorPage /></AccesoProtegido>} />
             <Route path="/operador/negocios" element={<AccesoProtegido ruta="/operador/negocios" roles={['OPERADOR']}><MisNegociosPage /></AccesoProtegido>} />
+            <Route path="/gestion/privacidad" element={<AccesoProtegido ruta="/gestion/privacidad" roles={['SUPER_ADMIN']}><PoliticasAdminPage /></AccesoProtegido>} />
             <Route path="/gestion/captacion" element={<AccesoProtegido ruta="/gestion/captacion" roles={['SUPER_ADMIN']}><CaptacionAdminPage /></AccesoProtegido>} />
             <Route path="/gestion/operadores/solicitudes" element={<AccesoProtegido ruta="/gestion/operadores/solicitudes" roles={['ADMIN','SUPER_ADMIN']}><SolicitudesOperadorAdminPage /></AccesoProtegido>} />
             <Route path="/reservas" element={<AccesoProtegido ruta="/reservas" roles={['TURISTA']}><MisReservasPage /></AccesoProtegido>} />

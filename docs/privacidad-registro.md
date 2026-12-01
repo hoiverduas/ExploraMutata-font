@@ -1,0 +1,4 @@
+# Registro y privacidad — fase inicial
+El registro consulta los documentos vigentes en el backend. Cada aceptación abre un IonModal; solo se marca al pulsar el botón de aceptación. No se permite registrar sin ambas versiones vigentes. El usuario puede desmarcarlas. Las promociones son opcionales, separadas por canal. El flujo de operador conserva el registro común y la ruta de continuación.
+No desplegar hasta que el backend tenga políticas completas, aprobadas y vigentes; de lo contrario el registro se bloquea intencionalmente. Pendiente: inventario real de cookies, preferencias de cookies, centro de privacidad y pruebas de navegador. No se añade ningún rastreador.
+Validación manual: abrir/cerrar modal sin aceptar, aceptar cada documento, desmarcar, comprobar bloqueo, crear cuenta sin marketing, probar registro operador, error de red, cambio de versión y navegación de footer en móvil.

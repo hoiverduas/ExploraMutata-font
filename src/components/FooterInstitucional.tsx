@@ -17,6 +17,11 @@ export default function FooterInstitucional() {
         <Link to="/catalogo">Explorar servicios</Link>
         <Link to="/paquetes">Paquetes</Link>
       </nav>
+      <nav aria-label="Información legal">
+        <Link to="/legal/terminos">Términos y condiciones</Link>
+        <Link to="/legal/privacidad">Tratamiento de datos personales</Link>
+        <Link to="/legal/cookies">Política de cookies</Link>
+      </nav>
     </div>
     <div className="page-width site-footer-bottom">
       <span>Explora Mutatá · Antioquia, Colombia</span>

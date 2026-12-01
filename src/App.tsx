@@ -50,6 +50,7 @@ import NegociosPage from './pages/NegociosPage';
 import SofiaPage from './pages/SofiaPage';
 import LoginPage from './pages/LoginPage';
 import RegistroTuristaPage from './pages/RegistroTuristaPage';
+import DocumentosLegalesPage from './pages/DocumentosLegalesPage';
 import MiCuentaPage from './pages/MiCuentaPage';
 import InvitarAdministradorPage from './pages/InvitarAdministradorPage';
 import AceptarInvitacionPage from './pages/AceptarInvitacionPage';
@@ -103,6 +104,7 @@ function AppNavigation() {
             <Route path="/nosotros" element={<NosotrosPage />} />
             <Route path="/operadores" element={<OperadoresLandingPage />} />
             <Route path="/ingresar" element={<LoginPage />} />
+            <Route path="/legal/:tipo" element={<DocumentosLegalesPage />} />
             <Route path="/registro" element={<RegistroTuristaPage />} />
             <Route path="/aceptar-invitacion" element={<AceptarInvitacionPage />} />
             <Route path="/operador/solicitud" element={<AccesoProtegido ruta="/operador/solicitud"><SolicitudOperadorPage /></AccesoProtegido>} />

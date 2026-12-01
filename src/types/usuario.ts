@@ -12,12 +12,21 @@ export interface UsuarioResponse {
   fechaCreacion: string;
 }
 
-export interface RegistroTuristaRequest {
+export interface DatosRegistroTurista {
   nombres: string;
   apellidos: string;
   correo: string;
   telefono: string;
   contrasena: string;
+}
+
+export interface RegistroTuristaRequest extends DatosRegistroTurista {
+  aceptaTerminos: boolean;
+  aceptaTratamientoDatos: boolean;
+  versionTerminos: string;
+  versionTratamientoDatos: string;
+  autorizaCorreoComercial: boolean;
+  autorizaWhatsappComercial: boolean;
 }
 
 export interface LoginRequest {

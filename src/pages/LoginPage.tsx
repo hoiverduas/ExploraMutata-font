@@ -4,6 +4,7 @@ import { IonButton, IonContent, IonPage, IonSpinner, useIonRouter } from '@ionic
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import BrandHeader from '../components/BrandHeader';
 import { useAuth } from '../auth/AuthContext';
+import { destinoInternoSeguro } from '../auth/destinoInternoSeguro';
 import type { UsuarioResponse } from '../types/usuario';
 
 function destinoPorPerfil(perfil: UsuarioResponse): string {
@@ -22,12 +23,7 @@ export default function LoginPage() {
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
   const registrado = search.get('registrado') === '1';
-  const continuar = search.get('continuar');
-  const continuarLocal = continuar?.startsWith('/')
-    && !continuar.startsWith('//')
-    && continuar !== '/ingresar'
-    ? continuar
-    : null;
+  const continuarLocal = destinoInternoSeguro(search.get('continuar'));
   const accesoOperador = continuarLocal === '/operador/solicitud';
   const rutaRegistro = continuarLocal ? `/registro?continuar=${encodeURIComponent(continuarLocal)}` : '/registro';
   const rutaActiva = location.pathname === '/ingresar';

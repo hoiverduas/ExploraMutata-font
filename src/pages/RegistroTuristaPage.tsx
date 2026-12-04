@@ -7,12 +7,12 @@ import { usuariosApi } from '../services/usuariosApi';
 import type { DatosRegistroTurista } from '../types/usuario';
 import { privacidadApi, type DocumentoLegal } from '../services/privacidadApi';
 import DocumentoLegalModal from '../components/legal/DocumentoLegalModal';
+import { destinoInternoSeguro } from '../auth/destinoInternoSeguro';
 
 export default function RegistroTuristaPage() {
   const navigate = useNavigate();
   const [search] = useSearchParams();
-  const continuar = search.get('continuar');
-  const continuarLocal = continuar?.startsWith('/') && !continuar.startsWith('//') ? continuar : null;
+  const continuarLocal = destinoInternoSeguro(search.get('continuar'));
   const registroOperador = continuarLocal === '/operador/solicitud';
   const rutaLogin = continuarLocal ? `/ingresar?continuar=${encodeURIComponent(continuarLocal)}` : '/ingresar';
   const [form, setForm] = useState<DatosRegistroTurista>({ nombres:'', apellidos:'', correo:'', telefono:'', contrasena:'' });

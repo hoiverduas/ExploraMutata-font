@@ -13,12 +13,13 @@
   },
   "dependencies": {
     "@capacitor/core": "^8.5.2",
-    "@ionic/react": "^9.0.7",
-    "@ionic/react-router": "^9.0.7",
+    "@ionic/react": "9.0.15",
+    "@ionic/react-router": "9.0.15",
     "ionicons": "^8.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-router-dom": "^6.30.4"
+    "react-router-dom": "7.18.7",
+    "react-router": "7.18.7"
   },
   "devDependencies": {
     "@capacitor/android": "^8.5.2",
@@ -29,5 +30,11 @@
     "@vitejs/plugin-react": "^5.0.0",
     "typescript": "^5.9.3",
     "vite": "^7.1.0"
+  },
+  "overrides": {
+    "@ionic/react-router": {
+      "react-router": "$react-router",
+      "react-router-dom": "$react-router-dom"
+    }
   }
 }

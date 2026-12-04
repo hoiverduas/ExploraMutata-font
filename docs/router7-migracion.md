@@ -1,0 +1,3 @@
+# Validación de migración React Router 7
+
+Candidato de pruebas para corregir GHSA-x8j4-g9rr-8j87 y avisos relacionados. Ionic 9.0.15 declara peerDependencies React Router <7; el override es experimental y no implica soporte oficial. No fusionar hasta validar instalación reproducible con lockfile, auditoría, compilación y pruebas reales de navegación, tabs, login, rutas protegidas, reservas y ciclo de vida Ionic. El paso temporal de resolución del lockfile debe retirarse antes del merge. No se deshabilita la auditoría ni se acepta una excepción. Si falla la compatibilidad, revertir candidato y diseñar un adaptador o migración del router.

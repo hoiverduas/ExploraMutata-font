@@ -5,7 +5,7 @@ import SelectorMoneda from './SelectorMoneda';
 const secciones = [
   ['/inicio', 'Inicio'], ['/aventuras', 'Aventuras'], ['/alojamientos', 'Hospedajes'],
   ['/restaurantes', 'Restaurantes'], ['/transporte', 'Transporte'], ['/vida-nocturna', 'Vida nocturna'],
-  ['/guias', 'Guías'], ['/experiencias', 'Operadores de aventura'],
+  ['/guias', 'Guías'],
   ['/paquetes', 'Paquetes'], ['/catalogo', 'Catálogo'],
 ];
 export default function NavegacionTuristica() {

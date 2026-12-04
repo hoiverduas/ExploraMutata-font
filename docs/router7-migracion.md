@@ -1,0 +1,3 @@
+# Validación de migración React Router 7
+
+Actualización a React Router y React Router DOM 7.18.7, Ionic 9.0.15 e ionicons 8.1.1 para corregir GHSA-x8j4-g9rr-8j87 y avisos relacionados. Ionic 9.0.15 declara peerDependencies React Router <7; el override es experimental y no implica soporte oficial. La ejecución 47247749490 generó el lockfile, compiló, pasó 2 pruebas de redirecciones y reportó 0 vulnerabilidades de producción. Persisten 7 hallazgos en auditoría incluyendo desarrollo. Se restaura npm ci y se conserva la auditoría original. Antes del merge, confirmar nueva CI y probar navegación real, tabs, login, rutas protegidas, reservas y ciclo de vida Ionic en navegador. No hay excepción de auditoría ni instalación con --force.

@@ -12,8 +12,8 @@ export default function BrandHeader({ title, mostrarGestion = true }: { title?: 
     <IonHeader translucent>
       <IonToolbar className="explora-toolbar">
         <div className="brand-logo" aria-label="Explora Mutatá, inicio" onClick={() => navigate('/inicio')} role="link" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') navigate('/inicio'); }}>
-          <img src="/images/tucan-explora.png" alt="" width="44" height="44" />
-          <span>explora<strong>mutatá</strong><small>ANTIOQUIA · COLOMBIA</small></span>
+          <img src="/images/logo-uraba.png" alt="" width="44" height="44" />
+          <span>explora<strong>mutatá</strong><small>URABÁ · COLOMBIA</small></span>
         </div>
         {title && <IonTitle className="title-desktop">{title}</IonTitle>}
         <IonButtons slot="end">

@@ -3,6 +3,7 @@ import { addOutline, refreshOutline, createOutline, arrowBackOutline, powerOutli
 import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import BrandHeader from '../components/BrandHeader';
+import GuiaRegistroNegocio from '../components/GuiaRegistroNegocio';
 import HistorialNegocioModal from '../components/HistorialNegocioModal';
 import NegocioCampos from '../components/NegocioCampos';
 import { nombresCategoria } from '../data/categoriasCatalogo';
@@ -154,7 +155,15 @@ export default function MisNegociosPage() {
   return <IonPage><BrandHeader title="Mis negocios" mostrarGestion={false}/><IonContent fullscreen>
     <main className="page-width gestion-page">
 <>
-        <div className="gestion-heading"><div><span className="eyebrow">MI ESPACIO DE OPERADOR</span><h1>Mis <em>negocios.</em></h1><p>Administra los establecimientos y servicios que ofreces en Explora Mutatá.</p></div><IonButton className="btn-explora" onClick={nuevo}><IonIcon slot="start" icon={addOutline}/> Registrar negocio</IonButton></div>
+        <div className="gestion-heading">
+          <div>
+            <span className="eyebrow">MI ESPACIO DE OPERADOR</span>
+            <h1>Mis <em>negocios.</em></h1>
+            <p>Administra los establecimientos y servicios que ofreces en Explora Mutatá.</p>
+            <GuiaRegistroNegocio />
+          </div>
+          <IonButton className="btn-explora" onClick={nuevo}><IonIcon slot="start" icon={addOutline}/> Registrar negocio</IonButton>
+        </div>
         <div className="gestion-stats"><div><small>REGISTROS EN BASE DE DATOS</small><strong>{total}</strong></div><div><small>RESULTADOS DE ESTA PÁGINA</small><strong>{negocios.length}</strong></div></div>
         {mensaje && <div role="status" className="notice-success">{mensaje}</div>}
         {error && <div role="alert" className="notice-error">{error}</div>}

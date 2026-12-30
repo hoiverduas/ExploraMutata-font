@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import GuiaRegistroNegocio from './GuiaRegistroNegocio';
 
 export default function FooterInstitucional() {
   return <footer className="site-footer">
@@ -14,6 +15,7 @@ export default function FooterInstitucional() {
       </nav>
       <nav aria-label="Explora Mutatá para operadores">
         <Link to="/operadores">Publica tu negocio</Link>
+        <GuiaRegistroNegocio soloTexto />
         <Link to="/catalogo">Explorar servicios</Link>
         <Link to="/paquetes">Paquetes</Link>
       </nav>

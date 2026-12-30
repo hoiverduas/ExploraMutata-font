@@ -2,6 +2,7 @@ import { IonButton, IonContent, IonPage, IonSpinner, useIonViewWillEnter } from 
 import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import BrandHeader from '../components/BrandHeader';
+import GuiaRegistroNegocio from '../components/GuiaRegistroNegocio';
 import { useAuth } from '../auth/AuthContext';
 import { operadoresApi } from '../services/operadoresApi';
 import type { SolicitudOperadorResponse } from '../types/operador';
@@ -67,6 +68,7 @@ export default function SolicitudOperadorPage() {
         {(solicitud?.estado === 'APROBADA' || tieneRol('OPERADOR')) && <button type="button" className="profile-action profile-action-button" disabled={cargando || guardando || abriendoNegocios} onClick={() => void irAMisNegocios()}>{abriendoNegocios ? 'Actualizando perfil…' : 'Ir a Mis negocios'} <span>→</span></button>}
       </section>}
       {guardando && <p role="status">Guardando solicitud…</p>}
+      <GuiaRegistroNegocio />
     </main>
   </IonContent></IonPage>;
 }

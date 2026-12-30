@@ -3,6 +3,7 @@ import { arrowForwardOutline, bedOutline, restaurantOutline, compassOutline, bus
 import { Link } from 'react-router-dom';
 import BrandHeader from '../components/BrandHeader';
 import FooterInstitucional from '../components/FooterInstitucional';
+import GuiaRegistroNegocio from '../components/GuiaRegistroNegocio';
 import { useAuth } from '../auth/AuthContext';
 import './OperadoresLandingPage.css';
 
@@ -51,6 +52,7 @@ export default function OperadoresLandingPage() {
                 {!usuario && <Link to={'/ingresar?continuar=' + encodeURIComponent(rutaSolicitud)}>Ya tengo cuenta</Link>}
               </div>
               <small><IonIcon icon={checkmarkCircleOutline}/> Vinculación mediante solicitud y revisión de nuestro equipo.</small>
+              <GuiaRegistroNegocio />
             </div>
             <div className="captacion-hero-visual">
               <img src="/images/hero-mutata.webp" alt="Paisaje natural de Mutatá, Antioquia" loading="eager"/>
